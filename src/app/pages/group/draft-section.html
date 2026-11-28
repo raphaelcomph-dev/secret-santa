@@ -1,0 +1,153 @@
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <section class="surface">
+            <h2 class="surface-title">
+                <i class="bi bi-people"></i>
+                Participantes
+            </h2>
+            <p class="small text-secondary mb-2">
+                @if (participants().length === 0) {
+                    Adicione pelo menos 3 pessoas para sortear.
+                } @else {
+                    {{ participants().length }} {{ participants().length === 1 ? 'pessoa' : 'pessoas' }}. Toque no nome para corrigir e na
+                    linha de baixo para o WhatsApp e as restrições.
+                }
+            </p>
+
+            @for (participant of participants(); track participant.id; let i = $index) {
+                <div class="participant-row">
+                    <div class="participant-line">
+                        <span class="avatar" [class]="'avatar-' + (i % 6)">{{ participant.name.charAt(0) }}</span>
+                        <input
+                            class="form-control name-input"
+                            autocomplete="off"
+                            [attr.aria-label]="'Nome de ' + participant.name"
+                            [class.is-invalid]="nameErrors()[participant.id]"
+                            [value]="participant.name"
+                            (blur)="rename(participant, $any($event.target))"
+                            (keydown.enter)="$any($event.target).blur()" />
+                        <button
+                            type="button"
+                            class="btn btn-ghost icon-button"
+                            [attr.aria-label]="'Remover ' + participant.name"
+                            title="Remover"
+                            (click)="remove(participant)">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                    @if (nameErrors()[participant.id]; as message) {
+                        <div class="small text-danger participant-meta">{{ message }}</div>
+                    }
+                    <button
+                        type="button"
+                        class="participant-meta"
+                        [attr.aria-expanded]="expanded() === participant.id"
+                        (click)="toggleDetails(participant.id)">
+                        @if (participant.phone) {
+                            <i class="bi bi-whatsapp me-1"></i>
+                            {{ formatPhone(participant.phone) }}
+                        } @else {
+                            Sem WhatsApp
+                        }
+                        · {{ describeRule(participant.rule, participants()) }}
+                        <i
+                            class="bi ms-1"
+                            [class.bi-chevron-down]="expanded() !== participant.id"
+                            [class.bi-chevron-up]="expanded() === participant.id"></i>
+                    </button>
+                    @if (expanded() === participant.id) {
+                        <app-participant-details
+                            [participant]="participant"
+                            [participants]="participants()"
+                            (phoneChange)="changePhone(participant, $event)"
+                            (ruleChange)="changeRule(participant, $event)"
+                            (closed)="expanded.set(null)" />
+                    }
+                </div>
+            }
+
+            @if (newRowOpen()) {
+                <div class="participant-row">
+                    <div class="participant-line">
+                        <span class="avatar avatar-new"><i class="bi bi-plus-lg"></i></span>
+                        <input
+                            #newName
+                            appFocusOnCreate
+                            class="form-control"
+                            autocomplete="off"
+                            placeholder="Nome do participante"
+                            aria-label="Nome do novo participante"
+                            [class.is-invalid]="nameErrors()[newRow]"
+                            (keydown.enter)="addFromNewRow(newName, true)"
+                            (keydown.escape)="newName.value = ''; newName.blur()"
+                            (blur)="addFromNewRow(newName, false)" />
+                        <span class="icon-button"></span>
+                    </div>
+                    @if (nameErrors()[newRow]; as message) {
+                        <div class="small text-danger participant-meta">{{ message }}</div>
+                    } @else {
+                        <div class="small text-secondary participant-meta">Enter adiciona e já abre o próximo.</div>
+                    }
+                </div>
+            }
+
+            <button type="button" class="add-row-button" (click)="openNewRow()">
+                <i class="bi bi-plus-lg me-1"></i>
+                Adicionar participante
+            </button>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <section class="surface sticky-column">
+            <h2 class="surface-title">
+                <i class="bi bi-shuffle"></i>
+                Sorteio
+            </h2>
+            <p class="small text-secondary">
+                O sorteio forma uma roda só: cada um tira o próximo, e a roda passa por todos antes de voltar a quem começou.
+            </p>
+            @switch (analysis().status) {
+                @case ('too-few') {
+                    <div class="alert alert-light small">Adicione pelo menos 3 participantes para sortear.</div>
+                }
+                @case ('impossible') {
+                    <div class="alert alert-danger small">
+                        <p class="fw-semibold mb-1">Com essas restrições, não há roda possível.</p>
+                        @for (id of withoutOptions(); track id) {
+                            <p class="mb-0">{{ nameOf()(id) }} não pode tirar ninguém.</p>
+                        }
+                        @for (id of nobodyCanDraw(); track id) {
+                            <p class="mb-0">Ninguém pode tirar {{ nameOf()(id) }}.</p>
+                        }
+                        @if (withoutOptions().length === 0 && nobodyCanDraw().length === 0) {
+                            <p class="mb-0">As restrições separam o grupo em partes que não se fecham numa roda só. Libere mais opções.</p>
+                        }
+                    </div>
+                }
+                @case ('ok') {
+                    @for (forced of forced(); track forced.giverId) {
+                        <div class="alert alert-warning small py-2">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            {{ nameOf()(forced.giverId) }} só pode tirar {{ nameOf()(forced.receiverId) }}: quem configurou já sabe esse
+                            resultado.
+                        </div>
+                    }
+                }
+            }
+
+            @if (error(); as message) {
+                <div class="alert alert-danger small">{{ message }}</div>
+            }
+
+            <button
+                type="button"
+                class="btn btn-primary btn-lg w-100"
+                [disabled]="analysis().status !== 'ok' || busy()"
+                (click)="runDraw()">
+                <i class="bi bi-shuffle me-2"></i>
+                Sortear
+            </button>
+        </section>
+    </div>
+</div>

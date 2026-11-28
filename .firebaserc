@@ -1,0 +1,12 @@
+{
+    "projects": {
+        "default": "playground-fa14b"
+    },
+    "targets": {
+        "playground-fa14b": {
+            "hosting": {
+                "app": ["playground-fa14b"]
+            }
+        }
+    }
+}

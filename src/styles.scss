@@ -1,0 +1,643 @@
+// Follows the look of the first attempt (secret-santa-frontend-web-app): a soft pink-to-mint background, Christmas red
+// as the main colour, bold sans-serif headings and white cards with a soft shadow.
+$red: #dc3545;
+$green: #198754;
+$blue: #0d6efd;
+$gold: #c69a2b;
+$ink: #212529;
+$muted: #6c757d;
+$line: #eef0f2;
+
+$primary: $red;
+$success: $green;
+$danger: $red;
+$light: #f4f5f7;
+
+$body-color: $ink;
+$border-color: $line;
+$link-color: $red;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$font-family-sans-serif:
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+$headings-font-weight: 700;
+
+$border-radius: 0.75rem;
+$border-radius-sm: 0.5rem;
+$border-radius-lg: 1rem;
+
+$btn-font-weight: 600;
+$btn-padding-y: 0.6rem;
+$btn-padding-x: 1.1rem;
+$btn-padding-y-sm: 0.35rem;
+$btn-padding-x-sm: 0.8rem;
+$input-padding-y: 0.65rem;
+$input-padding-x: 0.9rem;
+$form-label-font-weight: 600;
+$alert-border-width: 0;
+
+@import 'bootstrap/scss/bootstrap';
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #fff5f5 0%, #ffffff 55%, #f3fff8 100%) fixed;
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -0.02em;
+}
+
+.page-wide {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.page-narrow {
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.app-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: rgba(#fff, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid $line;
+}
+
+.app-navbar-inner {
+    height: 3.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: $ink;
+
+    &:hover {
+        text-decoration: none;
+    }
+
+    .bi {
+        color: $red;
+        font-size: 1.4rem;
+    }
+}
+
+.page-title {
+    padding: 2rem 0 1.5rem;
+
+    h1 {
+        font-size: clamp(1.6rem, 5vw, 2.1rem);
+        margin-bottom: 0.5rem;
+    }
+}
+
+.page-title-center {
+    text-align: center;
+
+    .page-title-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+        color: $red;
+        margin-bottom: 0.75rem;
+    }
+}
+
+.hero {
+    padding: 4rem 0 3rem;
+    text-align: center;
+
+    h1 {
+        font-size: clamp(2.2rem, 8vw, 3.25rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+    }
+}
+
+.band {
+    background: #fff;
+    border-top: 1px solid $line;
+    border-bottom: 1px solid $line;
+    padding: 3rem 0;
+}
+
+.section-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 0.25rem;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: $muted;
+    margin-bottom: 2rem;
+}
+
+.participant-row {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid $line;
+}
+
+.participant-line {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.name-input {
+    font-weight: 600;
+    background: $light;
+    border-color: transparent;
+
+    &:focus {
+        background: #fff;
+    }
+}
+
+.participant-meta {
+    display: block;
+    margin: 0.35rem 0 0 3.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.85rem;
+    color: $muted;
+    text-align: left;
+
+    &:hover {
+        color: $ink;
+    }
+}
+
+.participant-details {
+    margin: 0.75rem 0 0.25rem 3.25rem;
+    padding: 1rem;
+    border-radius: $border-radius;
+    background: $light;
+}
+
+.avatar.avatar-new {
+    background: $light;
+    color: $muted;
+}
+
+.add-row-button {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border: 1.5px dashed #d0d5dd;
+    border-radius: $border-radius;
+    background: transparent;
+    color: $red;
+    font-weight: 600;
+
+    &:hover {
+        background: rgba($red, 0.04);
+        border-color: rgba($red, 0.4);
+    }
+}
+
+.sticky-column {
+    @include media-breakpoint-up(lg) {
+        position: sticky;
+        top: 5rem;
+    }
+}
+
+.eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $muted;
+}
+
+.surface {
+    background: #fff;
+    border-radius: $border-radius-lg;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.08);
+    padding: 1.25rem;
+
+    @include media-breakpoint-up(sm) {
+        padding: 1.5rem;
+    }
+}
+
+.surface-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+
+    > .bi {
+        color: $muted;
+    }
+}
+
+.surface-list {
+    margin: 0 -1.25rem -1.25rem;
+    border-top: 1px solid $line;
+
+    @include media-breakpoint-up(sm) {
+        margin: 0 -1.5rem -1.5rem;
+    }
+
+    > * {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.9rem 1.25rem;
+        border-bottom: 1px solid $line;
+        color: inherit;
+
+        @include media-breakpoint-up(sm) {
+            padding: 0.9rem 1.5rem;
+        }
+
+        &:last-child {
+            border-bottom: 0;
+            border-radius: 0 0 $border-radius-lg $border-radius-lg;
+        }
+    }
+
+    > a:hover {
+        background: rgba($red, 0.03);
+        text-decoration: none;
+    }
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem 0 1rem;
+    color: $muted;
+
+    .bi {
+        display: block;
+        font-size: 2.5rem;
+        opacity: 0.5;
+        margin-bottom: 0.5rem;
+    }
+}
+
+.icon-circle {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    font-size: 1.35rem;
+
+    &.icon-danger {
+        background: #fdeaea;
+        color: $red;
+    }
+    &.icon-success {
+        background: #e6f7ed;
+        color: $green;
+    }
+    &.icon-primary {
+        background: #e7f0ff;
+        color: $blue;
+    }
+}
+
+.steps {
+    display: grid;
+    gap: 1rem;
+
+    @include media-breakpoint-up(sm) {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        text-align: center;
+    }
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    @include media-breakpoint-up(sm) {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
+
+.trust-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.9rem;
+    color: $muted;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    span::before {
+        content: '';
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: #22c55e;
+    }
+}
+
+.avatar {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    color: #fff;
+    background: $red;
+
+    &.avatar-1 {
+        background: $green;
+    }
+    &.avatar-2 {
+        background: $blue;
+    }
+    &.avatar-3 {
+        background: #f59f00;
+    }
+    &.avatar-4 {
+        background: #7950f2;
+    }
+    &.avatar-5 {
+        background: #0ca678;
+    }
+}
+
+.icon-button {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 50rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: $light;
+    color: $muted;
+
+    &.chip-done {
+        background: #e6f7ed;
+        color: $green;
+    }
+}
+
+.code-chip {
+    white-space: nowrap;
+    font-family: $font-family-monospace;
+    font-size: 0.85rem;
+    background: $light;
+    border-radius: $border-radius-sm;
+    padding: 0.15rem 0.5rem;
+}
+
+.btn-whatsapp {
+    @include button-variant(#1fa855, #1fa855, #fff, #1a9149, #1a9149, #fff);
+}
+
+.btn-ghost {
+    @include button-variant(transparent, transparent, $muted, $light, $light, $ink, $light, $light, $ink);
+}
+
+.btn-check + .btn-chip {
+    @include button-variant(#fff, #dee2e6, $ink, $light, #dee2e6, $ink, $red, $red, #fff);
+    border-radius: 50rem;
+}
+
+.progress-thin {
+    height: 0.5rem;
+}
+
+.text-pre-line {
+    white-space: pre-line;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.wish-quote {
+    border-left: 3px solid $gold;
+    padding: 0.25rem 0 0.25rem 1rem;
+    font-size: 1.05rem;
+}
+
+.danger-zone {
+    border: 1px dashed rgba($red, 0.35);
+    border-radius: $border-radius-lg;
+    padding: 1.25rem;
+    background: rgba(#fff, 0.6);
+}
+
+// A wrapped present: red paper with a white ribbon, opened by a tap.
+.reveal-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 13rem;
+    padding: 2rem 1.5rem;
+    border: 0;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    color: #fff;
+    background: radial-gradient(circle at 30% 20%, #e8505f, #b32433);
+    box-shadow: 0 18px 40px rgba($red, 0.3);
+    transition: transform 0.2s ease;
+
+    &:not(.revealed)::before,
+    &:not(.revealed)::after {
+        content: '';
+        position: absolute;
+        background: rgba(#fff, 0.9);
+    }
+
+    &:not(.revealed)::before {
+        top: 0;
+        bottom: 0;
+        left: calc(50% - 0.6rem);
+        width: 1.2rem;
+    }
+
+    &:not(.revealed)::after {
+        left: 0;
+        right: 0;
+        top: calc(50% - 0.6rem);
+        height: 1.2rem;
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+
+    &.revealed {
+        background: radial-gradient(circle at 30% 20%, #23a46a, #11643d);
+        box-shadow: 0 18px 40px rgba($green, 0.3);
+        animation: reveal 0.35s ease;
+    }
+
+    > * {
+        position: relative;
+        z-index: 1;
+    }
+}
+
+.reveal-gift {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    color: $red;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.reveal-hint {
+    font-size: 0.85rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 50rem;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.reveal-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.reveal-name {
+    font-size: clamp(2.2rem, 9vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-align: center;
+}
+
+@keyframes reveal {
+    from {
+        transform: scale(0.96);
+        opacity: 0.6;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal-card,
+    .reveal-card.revealed {
+        animation: none;
+        transition: none;
+    }
+}
+
+.hero-lead {
+    max-width: 34rem;
+}
+
+.access-panel {
+    border: 1px solid rgba($red, 0.25);
+}
+
+.access-fields {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.4rem 1rem;
+
+    dt {
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.confirm-dialog {
+    width: min(28rem, calc(100vw - 2rem));
+    padding: 0;
+    border: 0;
+    border-radius: $border-radius-lg;
+    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.25);
+
+    &::backdrop {
+        background: rgba(33, 37, 41, 0.45);
+        backdrop-filter: blur(3px);
+    }
+
+    &[open] {
+        animation: dialog-in 0.18s ease-out;
+    }
+}
+
+.confirm-dialog-body {
+    padding: 1.75rem 1.5rem 1.5rem;
+}
+
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confirm-dialog[open] {
+        animation: none;
+    }
+}

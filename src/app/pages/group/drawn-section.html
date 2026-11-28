@@ -1,0 +1,167 @@
+@if (error(); as message) {
+    <div class="alert alert-danger">{{ message }}</div>
+}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7 order-2 order-lg-1">
+        <section class="surface mb-3">
+            <h2 class="surface-title">
+                <i class="bi bi-send"></i>
+                Enviar os links
+            </h2>
+            <p class="small text-secondary mb-3">
+                Uma mensagem por WhatsApp, com os links de todos que usam aquele número. Sem número, o WhatsApp pede para você escolher o
+                contato.
+            </p>
+            <div class="surface-list">
+                @for (invitation of invitations(); track invitation.key) {
+                    <div class="flex-wrap">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">{{ invitation.names }}</div>
+                            <div class="small text-secondary">
+                                @if (invitation.phone) {
+                                    <i class="bi bi-whatsapp me-1"></i>
+                                    {{ formatPhone(invitation.phone) }}
+                                } @else {
+                                    Sem número
+                                }
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary btn-sm"
+                                (click)="copy(invitation.key, invitation.copyText)">
+                                @if (copied() === invitation.key) {
+                                    <i class="bi bi-check2 me-1"></i>
+                                    Copiado
+                                } @else {
+                                    <i class="bi bi-copy me-1"></i>
+                                    {{ invitation.plural ? 'Copiar links' : 'Copiar link' }}
+                                }
+                            </button>
+                            <a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" [href]="invitation.url">
+                                <i class="bi bi-whatsapp me-1"></i>
+                                Enviar
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="surface">
+            <h2 class="surface-title mb-3">
+                <i class="bi bi-list-check"></i>
+                Acompanhamento
+            </h2>
+            @if (links() === null || wishes() === null) {
+                <p class="text-secondary mb-0">Carregando…</p>
+            } @else {
+                <div class="surface-list">
+                    @for (row of rows(); track row.participant.id; let i = $index) {
+                        <div class="align-items-start">
+                            <span class="avatar" [class]="'avatar-' + (i % 6)">{{ row.participant.name.charAt(0) }}</span>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-semibold mb-1">{{ row.participant.name }}</div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span class="chip" [class.chip-done]="row.link?.hasPassword">
+                                        <i
+                                            class="bi"
+                                            [class.bi-check2]="row.link?.hasPassword"
+                                            [class.bi-circle]="!row.link?.hasPassword"></i>
+                                        Senha
+                                    </span>
+                                    <span class="chip" [class.chip-done]="row.link?.viewed">
+                                        <i class="bi" [class.bi-check2]="row.link?.viewed" [class.bi-circle]="!row.link?.viewed"></i>
+                                        Viu quem tirou
+                                    </span>
+                                    <span class="chip" [class.chip-done]="row.hasWish">
+                                        <i class="bi" [class.bi-check2]="row.hasWish" [class.bi-circle]="!row.hasWish"></i>
+                                        Presente
+                                    </span>
+                                </div>
+                                @if (row.pending || row.link?.hasPassword) {
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
+                                        @if (row.pending) {
+                                            <a
+                                                class="btn btn-outline-success btn-sm"
+                                                target="_blank"
+                                                rel="noopener"
+                                                [href]="reminderUrl(row)">
+                                                <i class="bi bi-bell me-1"></i>
+                                                Lembrar
+                                            </a>
+                                        }
+                                        @if (row.link?.hasPassword) {
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-secondary btn-sm"
+                                                [disabled]="busy()"
+                                                (click)="askForNewPassword(row)">
+                                                <i class="bi bi-key me-1"></i>
+                                                Nova senha
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                @if (passwordCleared() === row.participant.id && !row.link?.hasPassword) {
+                                    <div class="alert alert-info small mt-2 mb-0 d-flex flex-wrap align-items-center gap-2">
+                                        <span class="flex-grow-1">
+                                            Senha apagada. Avise {{ row.participant.name }} para criar outra no mesmo link.
+                                        </span>
+                                        <a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" [href]="newPasswordUrl(row)">
+                                            <i class="bi bi-whatsapp me-1"></i>
+                                            Avisar
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+        <div class="d-lg-none mt-4"><ng-container [ngTemplateOutlet]="undo" /></div>
+    </div>
+    <div class="col-12 col-lg-5 order-1 order-lg-2">
+        <div class="sticky-column">
+            @if (links() !== null && wishes() !== null) {
+                <section class="surface mb-lg-4">
+                    <h2 class="surface-title mb-3">
+                        <i class="bi bi-bar-chart"></i>
+                        Andamento
+                    </h2>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Viram quem tiraram</span>
+                        <span class="fw-semibold">{{ viewedCount() }} de {{ rows().length }}</span>
+                    </div>
+                    <div class="progress progress-thin mb-3" role="progressbar" aria-label="Viram quem tiraram">
+                        <div class="progress-bar bg-success" [style.width.%]="(viewedCount() / rows().length) * 100"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Contaram o presente</span>
+                        <span class="fw-semibold">{{ wishCount() }} de {{ rows().length }}</span>
+                    </div>
+                    <div class="progress progress-thin" role="progressbar" aria-label="Contaram o presente">
+                        <div class="progress-bar" [style.width.%]="(wishCount() / rows().length) * 100"></div>
+                    </div>
+                </section>
+            }
+            <div class="d-none d-lg-block"><ng-container [ngTemplateOutlet]="undo" /></div>
+        </div>
+    </div>
+</div>
+
+<ng-template #undo>
+    <section class="danger-zone">
+        <h2 class="h6">Precisa mudar participantes ou restrições?</h2>
+        <p class="small text-secondary">
+            É preciso desfazer o sorteio. Os links mudam, e todos recebem um novo. Os presentes ficam guardados.
+        </p>
+        <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="busy()" (click)="undoDraw()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>
+            Desfazer o sorteio
+        </button>
+    </section>
+</ng-template>

@@ -1,0 +1,83 @@
+<div class="page-narrow">
+    <header class="page-title page-title-center">
+        <div class="page-title-icon"><i class="bi bi-gift-fill"></i></div>
+        <h1>Criar grupo de amigo secreto</h1>
+    </header>
+
+    <form class="surface" novalidate (ngSubmit)="create()">
+        <div class="mb-3">
+            <label class="form-label" for="name">Nome do grupo</label>
+            <input
+                id="name"
+                class="form-control"
+                name="name"
+                placeholder="Natal Família Soares"
+                autocomplete="off"
+                [class.is-invalid]="submitted() && !nameValid()"
+                [disabled]="accountCreated()"
+                [ngModel]="name()"
+                (ngModelChange)="onName($event)" />
+            <div class="invalid-feedback">Dê um nome ao grupo.</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="code">Código do grupo</label>
+            <input
+                id="code"
+                class="form-control font-monospace"
+                name="code"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                [class.is-invalid]="(submitted() && !codeValid()) || codeInUse()"
+                [disabled]="accountCreated()"
+                [value]="code()"
+                (input)="onCode($any($event.target))" />
+            @if (codeInUse(); as inUse) {
+                <div class="invalid-feedback">
+                    O código
+                    <strong>{{ inUse.code }}</strong>
+                    já existe.
+                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="useSuggestion(inUse.suggestion)">
+                        Usar {{ inUse.suggestion }}
+                    </button>
+                </div>
+            } @else {
+                <div class="invalid-feedback">Use de 3 a 40 letras sem acento, números ou hífens, sem hífen no fim.</div>
+            }
+            <div class="form-text">É com ele que você volta ao grupo. Sai do nome, mas você pode mudar.</div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label" for="password">Senha de quem organiza</label>
+            <div class="input-group has-validation">
+                <input
+                    id="password"
+                    class="form-control"
+                    name="password"
+                    autocomplete="new-password"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    [class.is-invalid]="submitted() && !passwordValid()"
+                    [disabled]="accountCreated()"
+                    [(ngModel)]="password" />
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    [attr.aria-label]="showPassword() ? 'Esconder a senha' : 'Mostrar a senha'"
+                    (click)="showPassword.set(!showPassword())">
+                    <i class="bi" [class.bi-eye-slash]="showPassword()" [class.bi-eye]="!showPassword()"></i>
+                </button>
+                <div class="invalid-feedback">No mínimo {{ passwordMinLength }} caracteres.</div>
+            </div>
+            <div class="form-text">Só para você. Os participantes criam a própria senha.</div>
+        </div>
+
+        @if (error(); as message) {
+            <div class="alert alert-danger">{{ message }}</div>
+        }
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="busy()">
+            {{ busy() ? 'Criando…' : accountCreated() ? 'Tentar de novo' : 'Criar grupo' }}
+        </button>
+    </form>
+</div>

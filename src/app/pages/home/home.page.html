@@ -1,0 +1,101 @@
+<section class="hero">
+    <div class="page-wide">
+        <i class="bi bi-gift-fill text-danger display-4 d-block mb-3"></i>
+        <h1 class="mb-3">Amigo Secreto da família</h1>
+        <p class="hero-lead text-secondary fs-5 mx-auto mb-4">
+            Sorteio em roda, com restrições para casais e irmãos. Cada um recebe pelo WhatsApp um link só seu com o resultado.
+        </p>
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+            <a class="btn btn-danger btn-lg px-5 shadow" routerLink="/criar">Criar grupo</a>
+            <a class="btn btn-outline-secondary btn-lg px-4 bg-white" routerLink="/entrar">Entrar num grupo</a>
+        </div>
+    </div>
+</section>
+
+@if (unlocked().length > 0 || remembered().length > 0) {
+    <section class="page-wide mb-5">
+        <div class="row g-4">
+            @if (unlocked().length > 0) {
+                <div class="col-12" [class.col-md-6]="remembered().length > 0">
+                    <div class="surface h-100">
+                        <h2 class="surface-title">
+                            <i class="bi bi-gift"></i>
+                            Meus amigos secretos
+                        </h2>
+                        <p class="small text-secondary mb-3">Links já abertos neste aparelho.</p>
+                        <div class="surface-list">
+                            @for (link of unlocked(); track link.token; let i = $index) {
+                                <a [routerLink]="['/amigo', link.token]">
+                                    <span class="avatar" [class]="'avatar-' + (i % 6)">{{ link.participantName.charAt(0) }}</span>
+                                    <span class="flex-grow-1">
+                                        <span class="d-block fw-semibold">{{ link.participantName }}</span>
+                                        <span class="d-block small text-secondary">{{ link.groupName }}</span>
+                                    </span>
+                                    <i class="bi bi-chevron-right text-secondary"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (remembered().length > 0) {
+                <div class="col-12" [class.col-md-6]="unlocked().length > 0">
+                    <div class="surface h-100">
+                        <h2 class="surface-title">
+                            <i class="bi bi-person-gear"></i>
+                            Grupos que você organiza
+                        </h2>
+                        <p class="small text-secondary mb-3">Neste aparelho.</p>
+                        <div class="surface-list">
+                            @for (group of remembered(); track group.code) {
+                                <a [routerLink]="['/grupo', group.code]">
+                                    <span class="flex-grow-1">
+                                        <span class="d-block fw-semibold">{{ group.name }}</span>
+                                        <span class="code-chip">{{ group.code }}</span>
+                                    </span>
+                                    <i class="bi bi-chevron-right text-secondary"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="band">
+    <div class="page-wide">
+        <h2 class="section-title">Como funciona</h2>
+        <p class="section-subtitle">Três passos, e ninguém precisa criar conta.</p>
+        <div class="steps">
+            <div class="step">
+                <div class="icon-circle icon-danger"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <h3 class="h6 fw-bold mb-1">Crie um grupo</h3>
+                    <p class="small text-secondary mb-0">Dê um nome e adicione quem vai participar.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="icon-circle icon-success"><i class="bi bi-funnel-fill"></i></div>
+                <div>
+                    <h3 class="h6 fw-bold mb-1">Defina restrições</h3>
+                    <p class="small text-secondary mb-0">Casais e irmãos que não devem se tirar.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="icon-circle icon-primary"><i class="bi bi-shuffle"></i></div>
+                <div>
+                    <h3 class="h6 fw-bold mb-1">Sorteie e envie</h3>
+                    <p class="small text-secondary mb-0">Cada um recebe pelo WhatsApp um link com o resultado.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="page-wide trust-badges pt-4">
+    <span>Sem cadastro</span>
+    <span>Gratuito</span>
+    <span>Resultado só para quem tirou</span>
+</footer>

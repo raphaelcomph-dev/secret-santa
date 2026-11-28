@@ -1,0 +1,152 @@
+<div class="page-narrow pt-3">
+    @switch (phase()) {
+        @case ('loading') {
+            <p class="text-secondary">Carregando…</p>
+        }
+        @case ('not-found') {
+            <div class="surface text-center">
+                <div class="display-6 text-secondary mb-2"><i class="bi bi-link-45deg"></i></div>
+                <h1 class="h3">Link não encontrado</h1>
+                <p class="text-secondary">
+                    Talvez o sorteio tenha sido refeito e este link tenha sido trocado. Peça o link novo a quem organiza o amigo secreto.
+                </p>
+                <a class="btn btn-outline-secondary" routerLink="/">Ir para o início</a>
+            </div>
+        }
+        @case ('load-error') {
+            <div class="alert alert-danger">Não foi possível abrir o link. Confira a internet e recarregue a página.</div>
+        }
+        @default {
+            @if (link(); as link) {
+                <header class="page-title page-title-center">
+                    <div class="eyebrow mb-2">{{ link.groupName }}</div>
+                    <h1>Olá, {{ link.participantName }}!</h1>
+                </header>
+
+                @if (phase() === 'unlocked') {
+                    <button
+                        type="button"
+                        class="reveal-card mb-3"
+                        [class.revealed]="revealed()"
+                        [attr.aria-label]="revealed() ? 'Esconder quem você tirou' : 'Ver quem você tirou'"
+                        (click)="revealed.set(!revealed())">
+                        @if (revealed()) {
+                            <span class="reveal-label">Você tirou</span>
+                            <span class="reveal-name">{{ link.receiverName }}</span>
+                            <span class="reveal-hint">
+                                <i class="bi bi-eye-slash me-1"></i>
+                                Toque para esconder
+                            </span>
+                        } @else {
+                            <span class="reveal-gift"><i class="bi bi-gift-fill"></i></span>
+                            <span class="reveal-hint">Toque para ver quem você tirou</span>
+                        }
+                    </button>
+
+                    @if (revealed()) {
+                        <section class="surface mb-3">
+                            <h2 class="surface-title mb-2">
+                                <i class="bi bi-stars"></i>
+                                O que {{ link.receiverName }} gostaria de ganhar
+                            </h2>
+                            @if (receiverWish() === null) {
+                                <p class="text-secondary mb-0">Carregando…</p>
+                            } @else if (receiverWish() === '') {
+                                <p class="text-secondary mb-0">Ainda não contou. Volte aqui mais perto do Natal.</p>
+                            } @else {
+                                <p class="wish-quote mb-0 text-pre-line">{{ receiverWish() }}</p>
+                            }
+                        </section>
+                    }
+
+                    <section class="surface mb-4">
+                        <h2 class="surface-title">
+                            <i class="bi bi-gift"></i>
+                            <label for="wish">O que você gostaria de ganhar</label>
+                        </h2>
+                        <p class="small text-secondary">Quem tirou você vai ver isto. Dá para mudar quando quiser.</p>
+                        <textarea
+                            id="wish"
+                            class="form-control mb-3"
+                            rows="4"
+                            placeholder="Ideias, tamanho, cor, uma loja…"
+                            [maxlength]="wishMaxLength"
+                            [ngModel]="wish()"
+                            (ngModelChange)="onWishInput($event)"></textarea>
+                        <div class="d-flex align-items-center gap-3">
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                [disabled]="!wishChanged() || wishState() === 'saving'"
+                                (click)="saveWish()">
+                                {{ wishState() === 'saving' ? 'Salvando…' : 'Salvar' }}
+                            </button>
+                            @if (wishState() === 'saved') {
+                                <span class="text-success small">
+                                    <i class="bi bi-check2 me-1"></i>
+                                    Salvo
+                                </span>
+                            } @else if (wishState() === 'error') {
+                                <span class="text-danger small">Não foi possível salvar. Tente de novo.</span>
+                            }
+                        </div>
+                    </section>
+
+                    <div class="text-center">
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="forgetOnThisDevice()">
+                            <i class="bi bi-phone me-1"></i>
+                            Esquecer este link neste aparelho
+                        </button>
+                    </div>
+                } @else {
+                    <form class="surface" novalidate (ngSubmit)="phase() === 'create' ? createPassword() : enter()">
+                        <div class="icon-circle icon-danger mb-3">
+                            <i class="bi" [class.bi-shield-lock]="phase() === 'create'" [class.bi-lock]="phase() === 'enter'"></i>
+                        </div>
+                        @if (phase() === 'create') {
+                            <h2 class="surface-title">Crie uma senha para este link</h2>
+                            <p class="text-secondary">Quem abrir o link sem a senha não vê quem você tirou.</p>
+                        } @else {
+                            <h2 class="surface-title">Digite a senha deste link</h2>
+                            <p class="text-secondary">Este aparelho ainda não abriu o seu link.</p>
+                        }
+
+                        <div class="mb-4">
+                            <label class="form-label" for="password">{{ phase() === 'create' ? 'Nova senha' : 'Senha' }}</label>
+                            <div class="input-group">
+                                <input
+                                    id="password"
+                                    class="form-control"
+                                    name="password"
+                                    [autocomplete]="phase() === 'create' ? 'new-password' : 'current-password'"
+                                    [type]="showPassword() ? 'text' : 'password'"
+                                    [(ngModel)]="password" />
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary"
+                                    [attr.aria-label]="showPassword() ? 'Esconder a senha' : 'Mostrar a senha'"
+                                    (click)="showPassword.set(!showPassword())">
+                                    <i class="bi" [class.bi-eye-slash]="showPassword()" [class.bi-eye]="!showPassword()"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">
+                                @if (phase() === 'create') {
+                                    Pelo menos {{ passwordMinLength }} caracteres.
+                                }
+                                Se esquecer, peça uma senha nova a quem organiza: o sorteio continua o mesmo.
+                            </div>
+                        </div>
+
+                        @if (error(); as message) {
+                            <div class="alert alert-danger">{{ message }}</div>
+                        }
+
+                        <button type="submit" class="btn btn-primary w-100" [disabled]="busy()">
+                            {{ busy() ? 'Um momento…' : phase() === 'create' ? 'Criar senha' : 'Entrar' }}
+                        </button>
+                    </form>
+                }
+            }
+        }
+    }
+</div>

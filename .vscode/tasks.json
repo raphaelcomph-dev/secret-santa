@@ -1,0 +1,47 @@
+{
+    // Tasks run in a non-interactive login zsh, which skips ~/.zshrc (where the automatic switch to .nvmrc lives): without
+    // `nvm use`, Angular would run on the machine's default Node, which it rejects.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "App: dev (emuladores + ng serve)",
+            "type": "shell",
+            "command": ". \"$HOME/.nvm/nvm.sh\" && nvm use && npm run dev",
+            "options": { "cwd": "${workspaceFolder}" },
+            "isBackground": true,
+            // Lets the launch configuration wait for the first build before opening Chrome.
+            "problemMatcher": {
+                "owner": "typescript",
+                "pattern": "$tsc",
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": { "regexp": "Changes detected|Building" },
+                    "endsPattern": { "regexp": "bundle generation (complete|failed)" }
+                }
+            }
+        },
+        {
+            "label": "App: dev sem o grupo de exemplo",
+            "type": "shell",
+            "command": ". \"$HOME/.nvm/nvm.sh\" && nvm use && npm run dev:empty",
+            "options": { "cwd": "${workspaceFolder}" },
+            "isBackground": true,
+            "problemMatcher": []
+        },
+        {
+            "label": "Testes unitários",
+            "type": "shell",
+            "command": ". \"$HOME/.nvm/nvm.sh\" && nvm use && npm test",
+            "options": { "cwd": "${workspaceFolder}" },
+            "isBackground": true,
+            "problemMatcher": []
+        },
+        {
+            "label": "Testes das regras do Firestore",
+            "type": "shell",
+            "command": ". \"$HOME/.nvm/nvm.sh\" && nvm use && npm run test:rules",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        }
+    ]
+}

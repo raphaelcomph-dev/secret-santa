@@ -1,0 +1,12 @@
+{
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 4,
+    "editor.rulers": [140],
+    "prettier.requireConfig": true,
+    "[markdown]": {
+        "editor.formatOnSave": false
+    },
+    // The auto-detected "npm: dev" task runs without `nvm use` and fails; the right tasks are in tasks.json.
+    "npm.autoDetect": "off"
+}

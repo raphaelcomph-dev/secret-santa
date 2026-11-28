@@ -1,0 +1,77 @@
+<div class="participant-details">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label small" [for]="'phone-' + participant().id">
+                WhatsApp que recebe o link
+                <span class="text-secondary fw-normal">(opcional)</span>
+            </label>
+            <input
+                class="form-control"
+                type="tel"
+                inputmode="tel"
+                autocomplete="off"
+                placeholder="(81) 99999-1234"
+                maxlength="15"
+                [id]="'phone-' + participant().id"
+                [class.is-invalid]="phoneInvalid()"
+                [value]="phone()"
+                (input)="onPhone($any($event.target))"
+                (blur)="commitPhone()"
+                (keydown.enter)="$any($event.target).blur()" />
+            <div class="invalid-feedback">Informe o número com DDD.</div>
+        </div>
+        @if (othersWithPhone().length > 0) {
+            <div class="col-12 col-md-6">
+                <label class="form-label small" [for]="'copy-' + participant().id">Ou o mesmo de</label>
+                <select class="form-select" [id]="'copy-' + participant().id" (change)="copyPhone($any($event.target))">
+                    <option value="">Escolha…</option>
+                    @for (other of othersWithPhone(); track other.id) {
+                        <option [value]="other.id">{{ other.name }}</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="col-12">
+            <div class="form-text mt-0">
+                Para quem não usa WhatsApp, o de quem vai ajudar (a filha, a mãe da criança). Sem número, na hora de enviar você copia o
+                link ou escolhe o contato.
+            </div>
+        </div>
+    </div>
+
+    @if (others().length > 0) {
+        <div class="form-label small mt-3">Quem pode tirar</div>
+        <div class="d-flex flex-wrap gap-2">
+            @for (option of ruleOptions; track option.kind) {
+                <input
+                    type="radio"
+                    class="btn-check"
+                    [name]="'rule-' + participant().id"
+                    [id]="'rule-' + option.kind + '-' + participant().id"
+                    [checked]="participant().rule.kind === option.kind"
+                    (change)="setKind(option.kind)" />
+                <label class="btn btn-sm btn-chip" [for]="'rule-' + option.kind + '-' + participant().id">{{ option.label }}</label>
+            }
+        </div>
+        @if (participant().rule.kind !== 'all') {
+            <div class="small text-secondary mt-3 mb-2">
+                {{ participant().rule.kind === 'except' ? 'Não pode tirar:' : 'Só pode tirar:' }}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @for (other of others(); track other.id) {
+                    <input
+                        class="btn-check"
+                        type="checkbox"
+                        [id]="'rule-person-' + participant().id + '-' + other.id"
+                        [checked]="ruleIds().has(other.id)"
+                        (change)="toggle(other.id, $any($event.target).checked)" />
+                    <label class="btn btn-sm btn-chip" [for]="'rule-person-' + participant().id + '-' + other.id">{{ other.name }}</label>
+                }
+            </div>
+        }
+    }
+
+    <div class="text-end mt-3">
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="closed.emit()">Pronto</button>
+    </div>
+</div>

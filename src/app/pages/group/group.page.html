@@ -1,0 +1,46 @@
+<div class="page-wide">
+    <header class="page-title">
+        <div class="eyebrow mb-1">Você organiza</div>
+        <h1>{{ group()?.name ?? '…' }}</h1>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="code-chip">{{ code() }}</span>
+            @if (!accessOpen()) {
+                <button type="button" class="btn btn-ghost btn-sm" (click)="accessOpen.set(true)">
+                    <i class="bi bi-key me-1"></i>
+                    Guardar acesso
+                </button>
+            }
+            @if (group(); as loaded) {
+                @if (loaded.status === 'draft') {
+                    <span class="chip">
+                        <i class="bi bi-pencil"></i>
+                        Antes do sorteio
+                    </span>
+                } @else {
+                    <span class="chip chip-done">
+                        <i class="bi bi-check2"></i>
+                        Sorteado
+                    </span>
+                }
+            }
+        </div>
+    </header>
+
+    @if (accessOpen()) {
+        <app-access-panel [groupName]="group()?.name ?? ''" [code]="code()" [password]="adminPassword()" (closed)="accessOpen.set(false)" />
+    }
+
+    @if (error()) {
+        <div class="alert alert-danger">Não foi possível carregar o grupo. Recarregue a página.</div>
+    } @else if (group() === undefined) {
+        <p class="text-secondary">Carregando…</p>
+    } @else if (group(); as loaded) {
+        @if (loaded.status === 'draft') {
+            <app-draft-section [code]="code()" [group]="loaded" />
+        } @else {
+            <app-drawn-section [code]="code()" [group]="loaded" [links]="links()" [wishes]="wishes()" />
+        }
+    } @else {
+        <div class="alert alert-warning">Este grupo não foi encontrado.</div>
+    }
+</div>

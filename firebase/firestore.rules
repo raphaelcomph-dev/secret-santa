@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+    match /databases/{database}/documents {
+        // The admin of a group is the Firebase Auth account whose e-mail the app builds from the group code. The identity
+        // follows the code, not the uid, so recreating a forgotten admin account with the same e-mail keeps the group.
+        function isAdminOf(code) {
+            return request.auth != null && request.auth.token.email == code + '@secret-santa.invalid';
+        }
+
+        function changedKeys() {
+            return request.resource.data.diff(resource.data).affectedKeys();
+        }
+
+        function isPasswordReset() {
+            let data = request.resource.data;
+            return isAdminOf(resource.data.groupCode)
+                && changedKeys().hasOnly(['passwordSalt', 'passwordHash', 'passwordSetAt'])
+                && data.passwordSalt == null
+                && data.passwordHash == null
+                && data.passwordSetAt == null;
+        }
+
+        // Participants have no account: whoever holds the link token may create the password while there is none and mark
+        // the result as seen. The password is checked by the app; it keeps a leaked link from showing the result there.
+        function isParticipantUpdate() {
+            let keys = changedKeys();
+            let data = request.resource.data;
+            let createsPassword = keys.hasAny(['passwordSalt', 'passwordHash', 'passwordSetAt']);
+            let marksSeen = keys.hasAny(['viewedAt']);
+            return keys.hasOnly(['passwordSalt', 'passwordHash', 'passwordSetAt', 'viewedAt'])
+                && (!createsPassword || (
+                    resource.data.passwordHash == null
+                    && data.passwordSalt is string && data.passwordSalt.size() <= 100
+                    && data.passwordHash is string && data.passwordHash.size() <= 200
+                    && data.passwordSetAt == request.time
+                ))
+                && (!marksSeen || (resource.data.viewedAt == null && data.viewedAt == request.time && data.passwordHash != null));
+        }
+
+        match /groups/{code} {
+            allow get, create, update, delete: if isAdminOf(code);
+        }
+
+        // The document id is the secret token in the participant's link.
+        match /links/{token} {
+            allow get: if true;
+            allow list, delete: if isAdminOf(resource.data.groupCode);
+            allow create: if isAdminOf(request.resource.data.groupCode);
+            allow update: if isPasswordReset() || isParticipantUpdate();
+        }
+
+        // The id is random and known only to the participant, to whoever drew them and to the admin.
+        match /wishes/{wishId} {
+            allow get: if true;
+            allow list, delete: if isAdminOf(resource.data.groupCode);
+            allow create: if isAdminOf(request.resource.data.groupCode);
+            allow update: if changedKeys().hasOnly(['text', 'updatedAt'])
+                && request.resource.data.text is string
+                && request.resource.data.text.size() <= 1000
+                && request.resource.data.updatedAt == request.time;
+        }
+    }
+}

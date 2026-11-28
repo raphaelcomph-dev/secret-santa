@@ -1,0 +1,22 @@
+<dialog #dialog class="confirm-dialog" aria-labelledby="confirm-title" (cancel)="confirm.answer(false)">
+    @if (confirm.request(); as request) {
+        <div class="confirm-dialog-body">
+            <div class="icon-circle icon-danger mb-3">
+                <i class="bi" [class]="request.icon ?? 'bi-question-lg'"></i>
+            </div>
+            <h2 id="confirm-title" class="h5 fw-bold mb-2">{{ request.title }}</h2>
+            <p class="text-secondary mb-4">{{ request.message }}</p>
+            <div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary" (click)="confirm.answer(false)">Cancelar</button>
+                <button
+                    type="button"
+                    class="btn"
+                    [class.btn-primary]="request.tone === 'primary'"
+                    [class.btn-danger]="request.tone !== 'primary'"
+                    (click)="confirm.answer(true)">
+                    {{ request.confirmLabel }}
+                </button>
+            </div>
+        </div>
+    }
+</dialog>

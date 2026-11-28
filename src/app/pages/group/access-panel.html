@@ -1,0 +1,50 @@
+<section class="surface access-panel mb-4">
+    <div class="d-flex align-items-start gap-3">
+        <div class="icon-circle icon-danger d-none d-sm-inline-grid"><i class="bi bi-key-fill"></i></div>
+        <div class="flex-grow-1">
+            <h2 class="surface-title">Guarde o acesso a este grupo</h2>
+            @if (password()) {
+                <p class="small text-secondary mb-3">
+                    É com o código e a senha que você volta para organizar. A senha não pode ser recuperada, então guarde em algum lugar.
+                </p>
+            } @else {
+                <p class="small text-secondary mb-3">
+                    O código e o endereço para entrar. A senha só fica disponível na aba em que você criou o grupo ou entrou nele; aqui, ela
+                    vai como “a que você criou”.
+                </p>
+            }
+            <dl class="access-fields mb-3">
+                <dt>Código</dt>
+                <dd>
+                    <span class="code-chip">{{ code() }}</span>
+                </dd>
+                @if (password(); as value) {
+                    <dt>Senha</dt>
+                    <dd class="d-flex align-items-center gap-2">
+                        <span class="code-chip">{{ showPassword() ? value : '••••••••' }}</span>
+                        <button
+                            type="button"
+                            class="btn btn-ghost icon-button"
+                            [attr.aria-label]="showPassword() ? 'Esconder a senha' : 'Mostrar a senha'"
+                            (click)="showPassword.set(!showPassword())">
+                            <i class="bi" [class.bi-eye-slash]="showPassword()" [class.bi-eye]="!showPassword()"></i>
+                        </button>
+                    </dd>
+                }
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" [href]="whatsAppUrl()">
+                    <i class="bi bi-whatsapp me-1"></i>
+                    Enviar para o meu WhatsApp
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="download()">
+                    <i class="bi bi-download me-1"></i>
+                    Baixar arquivo
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm ms-auto" (click)="closed.emit()">
+                    {{ password() ? 'Já guardei' : 'Fechar' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</section>

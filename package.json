@@ -11,7 +11,8 @@
         "test": "ng test",
         "test:rules": "node scripts/free-emulator-ports.mjs --check && GOOGLE_APPLICATION_CREDENTIALS=/no-default-credentials CLOUDSDK_CONFIG=$(mktemp -d) firebase emulators:exec --project demo-secret-santa --only firestore \"vitest run --config test/rules/vitest.config.mts\"",
         "lint": "ng lint",
-        "format": "prettier --write ."
+        "format": "prettier --write .",
+        "deploy": "ng build && GOOGLE_APPLICATION_CREDENTIALS=/no-default-credentials CLOUDSDK_CONFIG=$(mktemp -d) firebase deploy --only firestore,hosting:app --project playground-fa14b"
     },
     "private": true,
     "packageManager": "npm@11.13.0",

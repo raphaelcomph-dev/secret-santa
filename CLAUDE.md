@@ -18,6 +18,8 @@ implementação: `docs/plano.md`. Leia antes de implementar.
   links aparecem no terminal); `npm run dev:empty` sobe vazio.
 - `npm test`: testes unitários (Vitest pelo Angular).
 - `npm run test:rules`: regras do Firestore no emulador.
+- `npm run deploy`: build de produção e deploy das regras e índices do Firestore (banco `quem-tirou-quem`) e do site
+  `https://quem-tirou-quem.web.app`.
 - `npm run lint`, `npm run format`.
 
 O Node do shell do Claude é o 22.22.1, que o Angular CLI recusa: prefixe com

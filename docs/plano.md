@@ -39,6 +39,8 @@ Combinado com o Raphael em 27/nov/2026. Web app simples para o amigo secreto de 
 | O painel do administrador nunca mostra os pares | O administrador também pode participar. Ele tem acesso aos pares no banco, mas não os vê por acidente |
 | Senha do administrador com no mínimo 6 caracteres; a do participante, com no mínimo 4 | 6 é o mínimo do Firebase Auth; a do participante é nossa, e senha curta ajuda quem não lida bem com tecnologia |
 | A senha de quem organiza fica no `sessionStorage` da aba, ao criar o grupo e ao entrar nele, e sai ao clicar em Sair (27/nov) | Sugestão do Raphael: assim o painel "Guarde o acesso" envia pelo WhatsApp ou baixa em arquivo o código com a senha. Fechar a aba apaga. O risco é pequeno: quem lê o `sessionStorage` daquela aba já leria o que se digita nela |
+| Endereço do app: `https://quem-tirou-quem.web.app`, um site próprio no `playground-fa14b` (28/nov) | Escolha do Raphael, por ser fácil de ler. `amigo-secreto`, `amigosecreto`, `amigo-secreto-familia`, `nosso-amigo-secreto` e `migo-secreto` já eram de outros projetos. O site `amigo-secreto-da-familia`, criado antes da escolha, ficou sem uso no mesmo projeto |
+| Firestore no banco nomeado `quem-tirou-quem`, em `nam5` (EUA), e não no `(default)` (28/nov) | Foi como o banco foi criado no console. O primeiro banco de um projeto fica na cota gratuita qualquer que seja o nome (documentação de preços do Firebase). A distância dos EUA acrescenta pouco a um app deste tamanho. O app, o emulador e o deploy usam o mesmo nome |
 | Administrador que esquece a senha: o Raphael resolve pelo console | O e-mail é de mentira, então não há "esqueci minha senha". A tela de criação oferece enviar código e senha para o próprio WhatsApp |
 | Visual segue o da primeira tentativa (`secret-santa-frontend-web-app`): degradê rosa-menta, vermelho como cor principal, títulos em negrito sem serifa, cartões brancos com sombra, "como funciona" em 3 passos no início (27/nov) | Escolha do Raphael, que achou fraca a primeira versão própria (creme, verde e serifa). O resultado do participante fica escondido num presente que se toca para abrir, porque o celular pode ser compartilhado |
 | Participantes entram numa lista editável no lugar, como no migosecreto.com: Enter salva e abre o próximo, o nome se corrige no próprio campo, e o WhatsApp e as restrições abrem numa linha que se expande, salvando a cada mudança (27/nov) | Pedido do Raphael: cadastrar a família tem de ser rápido. Remover não pede confirmação, porque antes do sorteio não há nada a perder, exceto o presente de quem já tinha contado antes de um sorteio desfeito |
@@ -95,12 +97,11 @@ links, pode agir como qualquer participante. As regras não têm como impedir is
    navegador com o emulador: criar a senha (e recusar a curta), ver quem tirou, contar o presente, ver o presente de
    quem tirou, abrir de novo sem senha, esquecer no aparelho, senha errada e certa, senha nova depois do pedido do
    administrador (o sorteio e o presente continuam) e link inexistente.
-6. Deploy e teste com 2 ou 3 pessoas antes de mandar para a família.
+6. Deploy e teste com 2 ou 3 pessoas antes de mandar para a família. **Deploy feito em 28/nov** em
+   `https://quem-tirou-quem.web.app` (`npm run deploy`); falta o teste com 2 ou 3 pessoas.
 
 ## Pendências do Raphael
 
-- No console do `playground-fa14b`: ativar o Firestore e o login **E-mail/senha** no Authentication, e registrar um app
-  da Web (ou autorizar o Claude a registrar) para preencher `apiKey` e `appId` em `src/environments/environment.ts`.
-- Endereço do app: o site padrão do projeto é `playground-fa14b.web.app`. Um site novo no mesmo projeto daria um
-  endereço melhor para a família (ex.: `amigo-secreto-familia.web.app`, se estiver livre).
+- Confirmar em produção que criar um grupo com um código que já existe mostra o aviso de código repetido (a proteção
+  contra enumeração de e-mails do Firebase pode esconder esse erro).
 - Data em que a família precisa receber os links.

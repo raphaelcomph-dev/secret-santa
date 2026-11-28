@@ -5,5 +5,6 @@ export const environment = {
         projectId: 'demo-secret-santa',
         appId: 'demo-app',
     },
+    firestoreDatabase: 'quem-tirou-quem',
     useEmulators: true,
 };

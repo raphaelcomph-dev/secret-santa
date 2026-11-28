@@ -27,7 +27,7 @@ export function provideFirebase(): Provider[] {
             provide: FIRESTORE,
             deps: [FIREBASE_APP],
             useFactory: (app: FirebaseApp) => {
-                const db = getFirestore(app);
+                const db = getFirestore(app, environment.firestoreDatabase);
                 if (environment.useEmulators) {
                     connectFirestoreEmulator(db, location.hostname, 8180);
                 }

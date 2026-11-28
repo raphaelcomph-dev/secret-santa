@@ -5,6 +5,7 @@ import { hashPassword } from '../src/app/domain/participant-password.ts';
 import { randomId } from '../src/app/domain/random-id.ts';
 
 const PROJECT = 'demo-secret-santa';
+const DATABASE = 'quem-tirou-quem';
 const AUTH = process.env.FIREBASE_AUTH_EMULATOR_HOST;
 const FIRESTORE = process.env.FIRESTORE_EMULATOR_HOST;
 if (!AUTH || !FIRESTORE) {
@@ -57,7 +58,7 @@ function toFields(object) {
 }
 
 function putDocument(path, data) {
-    return call(`http://${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/${path}`, {
+    return call(`http://${FIRESTORE}/v1/projects/${PROJECT}/databases/${DATABASE}/documents/${path}`, {
         method: 'PATCH',
         // "owner" is the emulator's admin token: it writes without going through the rules.
         headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
@@ -65,7 +66,7 @@ function putDocument(path, data) {
     });
 }
 
-await call(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+await call(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/${DATABASE}/documents`, { method: 'DELETE' });
 await call(`http://${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' });
 await call(`http://${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key`, {
     method: 'POST',

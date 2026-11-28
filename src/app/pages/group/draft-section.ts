@@ -1,7 +1,7 @@
 import { afterNextRender, Component, computed, Directive, ElementRef, inject, input, signal } from '@angular/core';
 import { Group, Groups } from '../../data/groups';
 import { analyzeDraw, draw, ParticipantRule } from '../../domain/draw';
-import { describeRule, isNameTaken, Participant, withoutParticipant } from '../../domain/participants';
+import { describeRule, isNameTaken, Participant, withoutParticipant, withPhone } from '../../domain/participants';
 import { formatPhone } from '../../domain/phone';
 import { randomId } from '../../domain/random-id';
 import { Confirm } from '../../ui/confirm';
@@ -112,12 +112,7 @@ export class DraftSection {
     }
 
     protected changePhone(participant: Participant, phone: string | undefined): Promise<void> {
-        const changed: Participant = { ...participant, phone };
-        if (!phone) {
-            // Firestore rejects undefined fields, so a participant without a phone has no phone key at all.
-            delete changed.phone;
-        }
-        return this.replace(changed);
+        return this.replace(withPhone(participant, phone));
     }
 
     protected changeRule(participant: Participant, rule: ParticipantRule): Promise<void> {

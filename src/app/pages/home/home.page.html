@@ -24,9 +24,8 @@
                         </h2>
                         <p class="small text-secondary mb-3">Links já abertos neste aparelho.</p>
                         <div class="surface-list">
-                            @for (link of unlocked(); track link.token; let i = $index) {
+                            @for (link of unlocked(); track link.token) {
                                 <a [routerLink]="['/amigo', link.token]">
-                                    <span class="avatar" [class]="'avatar-' + (i % 6)">{{ link.participantName.charAt(0) }}</span>
                                     <span class="flex-grow-1">
                                         <span class="d-block fw-semibold">{{ link.participantName }}</span>
                                         <span class="d-block small text-secondary">{{ link.groupName }}</span>

@@ -1,4 +1,4 @@
-import { describeRule, groupByPhone, isNameTaken, Participant, withoutParticipant } from './participants';
+import { describeRule, isNameTaken, Participant, withoutParticipant, withPhone } from './participants';
 import { ParticipantRule } from './draw';
 
 const person = (id: string, phone: string | null, rule: ParticipantRule = { kind: 'all' }): Participant => ({
@@ -37,25 +37,6 @@ describe('describeRule', () => {
     });
 });
 
-describe('groupByPhone', () => {
-    it('joins participants who share a phone, in the order they were added', () => {
-        const groups = groupByPhone([person('ana', '1'), person('vo', '2'), person('bia', '2')]);
-        expect(groups.map((group) => [group.phone, group.participants.map((p) => p.id)])).toEqual([
-            ['1', ['ana']],
-            ['2', ['vo', 'bia']],
-        ]);
-    });
-
-    it('gives each participant without a phone a message of their own', () => {
-        const groups = groupByPhone([person('ana', null), person('bia', null), person('caio', '1')]);
-        expect(groups.map((group) => [group.phone, group.participants.map((p) => p.id)])).toEqual([
-            [null, ['ana']],
-            [null, ['bia']],
-            ['1', ['caio']],
-        ]);
-    });
-});
-
 describe('isNameTaken', () => {
     const people = [person('ana', '1'), person('bia', '2')];
 
@@ -66,5 +47,15 @@ describe('isNameTaken', () => {
 
     it('does not count the participant being renamed', () => {
         expect(isNameTaken(people, 'Ana', 'ana')).toBe(false);
+    });
+});
+
+describe('withPhone', () => {
+    it('sets a new phone', () => {
+        expect(withPhone(person('ana', '1'), '81999990001').phone).toBe('81999990001');
+    });
+
+    it('drops the key when the phone is removed, since Firestore rejects undefined fields', () => {
+        expect('phone' in withPhone(person('ana', '1'), undefined)).toBe(false);
     });
 });

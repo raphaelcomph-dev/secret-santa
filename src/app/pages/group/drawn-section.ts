@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Group, Groups, LinkState, participantLinkUrl } from '../../data/groups';
-import { invitationMessage, newPasswordMessage, Pending, reminderMessage, whatsAppUrl } from '../../domain/messages';
-import { groupByPhone, Participant } from '../../domain/participants';
+import { invitationMessage, newPasswordMessage, reminderMessage, whatsAppUrl } from '../../domain/messages';
+import { Participant, withPhone } from '../../domain/participants';
 import { formatPhone } from '../../domain/phone';
 import { Confirm } from '../../ui/confirm';
 import { copyText } from './copy-text';
+import { PhoneField } from './phone-field';
 
 interface Row {
     participant: Participant;
@@ -13,12 +14,16 @@ interface Row {
     url: string;
     link: LinkState | undefined;
     hasWish: boolean;
-    pending: Pending | null;
+    // Others who receive their link on the same WhatsApp: the invitation goes to all of them in one message.
+    sharedWith: string[];
+    inviteUrl: string;
+    // A nudge about what is still missing: opening the link, then telling the wish; null once both are done.
+    reminderUrl: string | null;
 }
 
 @Component({
     selector: 'app-drawn-section',
-    imports: [NgTemplateOutlet],
+    imports: [NgTemplateOutlet, PhoneField],
     templateUrl: './drawn-section.html',
 })
 export class DrawnSection {
@@ -32,62 +37,66 @@ export class DrawnSection {
 
     protected readonly busy = signal(false);
     protected readonly error = signal<string | null>(null);
+    protected readonly formatPhone = formatPhone;
     // Participant whose password was just cleared, to offer telling them on WhatsApp.
     protected readonly passwordCleared = signal<string | null>(null);
-    protected readonly formatPhone = formatPhone;
-    // Key of the invitation whose links were just copied, to confirm it next to the button.
+    // Participant whose WhatsApp is open for editing; the draw does not depend on it, so it can change any time.
+    protected readonly editingPhone = signal<string | null>(null);
     protected readonly copied = signal<string | null>(null);
 
-    protected readonly rows = computed<Row[]>(() =>
-        this.group().participants.map((participant) => {
-            const token = this.group().links[participant.id];
+    protected readonly rows = computed<Row[]>(() => {
+        const group = this.group();
+        const urlOf = (participant: Participant) => participantLinkUrl(group.links[participant.id]);
+        return group.participants.map((participant) => {
+            const token = group.links[participant.id];
             const link = this.links()?.get(token);
             const hasWish = this.wishes()?.get(participant.wishId) ?? false;
+            const samePhone = participant.phone ? group.participants.filter((other) => other.phone === participant.phone) : [participant];
+            const own = { name: participant.name, url: urlOf(participant) };
             return {
                 participant,
                 token,
-                url: participantLinkUrl(token),
+                url: own.url,
                 link,
                 hasWish,
-                pending: !link?.hasPassword ? 'open' : hasWish ? null : 'wish',
-            };
-        }),
-    );
-
-    protected readonly viewedCount = computed(() => this.rows().filter((row) => row.link?.viewed).length);
-    protected readonly wishCount = computed(() => this.rows().filter((row) => row.hasWish).length);
-
-    protected readonly invitations = computed(() => {
-        const urls = new Map(this.rows().map((row) => [row.participant.id, row.url]));
-        return groupByPhone(this.group().participants).map(({ phone, participants }) => {
-            const links = participants.map((participant) => ({ name: participant.name, url: urls.get(participant.id) ?? '' }));
-            return {
-                key: participants[0].id,
-                phone,
-                names: participants.map((participant) => participant.name).join(', '),
-                url: whatsAppUrl(phone, invitationMessage(this.group().name, links)),
-                copyText: links.length === 1 ? links[0].url : links.map((link) => `${link.name}: ${link.url}`).join('\n'),
-                plural: links.length > 1,
+                sharedWith: samePhone.filter((other) => other.id !== participant.id).map((other) => other.name),
+                inviteUrl: whatsAppUrl(
+                    participant.phone,
+                    invitationMessage(
+                        group.name,
+                        samePhone.map((other) => ({ name: other.name, url: urlOf(other) })),
+                    ),
+                ),
+                reminderUrl: !link?.hasPassword
+                    ? whatsAppUrl(participant.phone, reminderMessage(group.name, own, 'open'))
+                    : hasWish
+                      ? null
+                      : whatsAppUrl(participant.phone, reminderMessage(group.name, own, 'wish')),
             };
         });
     });
 
-    protected async copy(key: string, text: string): Promise<void> {
-        if (await copyText(text)) {
-            this.copied.set(key);
-            setTimeout(() => this.copied.update((current) => (current === key ? null : current)), 2500);
-        }
-    }
+    protected readonly viewedCount = computed(() => this.rows().filter((row) => row.link?.viewed).length);
+    protected readonly wishCount = computed(() => this.rows().filter((row) => row.hasWish).length);
 
-    protected reminderUrl(row: Row): string {
-        return whatsAppUrl(
-            row.participant.phone,
-            reminderMessage(this.group().name, { name: row.participant.name, url: row.url }, row.pending ?? 'wish'),
-        );
+    protected async copy(row: Row): Promise<void> {
+        if (await copyText(row.url)) {
+            this.copied.set(row.participant.id);
+            setTimeout(() => this.copied.update((current) => (current === row.participant.id ? null : current)), 2500);
+        }
     }
 
     protected newPasswordUrl(row: Row): string {
         return whatsAppUrl(row.participant.phone, newPasswordMessage(this.group().name, { name: row.participant.name, url: row.url }));
+    }
+
+    protected toggleEditingPhone(id: string): void {
+        this.editingPhone.update((current) => (current === id ? null : id));
+    }
+
+    protected changePhone(participant: Participant, phone: string | undefined): Promise<void> {
+        const participants = this.group().participants.map((other) => (other.id === participant.id ? withPhone(other, phone) : other));
+        return this.run(() => this.groups.updateParticipants(this.code(), participants));
     }
 
     protected async askForNewPassword(row: Row): Promise<void> {

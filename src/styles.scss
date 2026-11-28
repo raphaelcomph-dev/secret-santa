@@ -177,7 +177,7 @@ h3 {
 
 .participant-meta {
     display: block;
-    margin: 0.35rem 0 0 3.25rem;
+    margin: 0.35rem 0 0;
     padding: 0;
     border: 0;
     background: none;
@@ -191,15 +191,10 @@ h3 {
 }
 
 .participant-details {
-    margin: 0.75rem 0 0.25rem 3.25rem;
+    margin: 0.75rem 0 0.25rem;
     padding: 1rem;
     border-radius: $border-radius;
     background: $light;
-}
-
-.avatar.avatar-new {
-    background: $light;
-    color: $muted;
 }
 
 .add-row-button {
@@ -369,34 +364,6 @@ h3 {
     }
 }
 
-.avatar {
-    flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font-weight: 700;
-    color: #fff;
-    background: $red;
-
-    &.avatar-1 {
-        background: $green;
-    }
-    &.avatar-2 {
-        background: $blue;
-    }
-    &.avatar-3 {
-        background: #f59f00;
-    }
-    &.avatar-4 {
-        background: #7950f2;
-    }
-    &.avatar-5 {
-        background: #0ca678;
-    }
-}
-
 .icon-button {
     width: 2.25rem;
     height: 2.25rem;
@@ -434,6 +401,10 @@ h3 {
 
 .btn-whatsapp {
     @include button-variant(#1fa855, #1fa855, #fff, #1a9149, #1a9149, #fff);
+}
+
+.btn-outline-whatsapp {
+    @include button-outline-variant(#1a9149, #fff, #1fa855, #1fa855, #fff);
 }
 
 .btn-ghost {
@@ -640,4 +611,36 @@ h3 {
     .confirm-dialog[open] {
         animation: none;
     }
+}
+
+.phone-edit-button {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.85rem;
+    color: $muted;
+    text-align: left;
+
+    &:hover {
+        color: $ink;
+    }
+}
+
+.surface-list > .tracking-row {
+    display: block;
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.row-status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.3rem;
 }

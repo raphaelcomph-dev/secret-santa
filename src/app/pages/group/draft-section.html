@@ -14,10 +14,9 @@
                 }
             </p>
 
-            @for (participant of participants(); track participant.id; let i = $index) {
+            @for (participant of participants(); track participant.id) {
                 <div class="participant-row">
                     <div class="participant-line">
-                        <span class="avatar" [class]="'avatar-' + (i % 6)">{{ participant.name.charAt(0) }}</span>
                         <input
                             class="form-control name-input"
                             autocomplete="off"
@@ -69,7 +68,6 @@
             @if (newRowOpen()) {
                 <div class="participant-row">
                     <div class="participant-line">
-                        <span class="avatar avatar-new"><i class="bi bi-plus-lg"></i></span>
                         <input
                             #newName
                             appFocusOnCreate

@@ -12,7 +12,8 @@ Combinado com o Raphael em 27/nov/2026. Web app simples para o amigo secreto de 
   copia o link ou abre o WhatsApp para escolher o contato.
 - **Restrições** por participante: "pode tirar todos", "todos, menos…" ou "somente…".
 - **Sorteio** feito pelo administrador. Depois dele, o grupo trava; mudar participantes ou restrições exige refazer o
-  sorteio, que gera links novos.
+  sorteio, que gera links novos. O WhatsApp de cada participante continua editável depois do sorteio (27/nov): ele não faz parte
+  do resultado, só diz para onde vão as mensagens.
 - Cada participante recebe um **link único** pelo WhatsApp, enviado pelo administrador. O envio junta numa mensagem
   todos os links do mesmo telefone.
 - No primeiro acesso, o participante **cria uma senha** e vê quem tirou. Na mesma tela, informa **o que quer ganhar** e

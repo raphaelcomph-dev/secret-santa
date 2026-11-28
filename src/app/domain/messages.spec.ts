@@ -64,3 +64,19 @@ describe('adminAccessText', () => {
         expect(adminAccessText({ ...access, password: null })).toContain('Senha: a que você criou ao montar o grupo');
     });
 });
+
+describe('every message', () => {
+    // Characters outside the Basic Multilingual Plane (most emoji) came out as "�" in WhatsApp through wa.me.
+    const outsideBmp = /[\u{10000}-\u{10FFFF}]/u;
+
+    it.each([
+        ['invitation', invitationMessage('Natal', [ana])],
+        ['shared invitation', invitationMessage('Natal', [vo, ana])],
+        ['reminder to open', reminderMessage('Natal', ana, 'open')],
+        ['reminder for the wish', reminderMessage('Natal', ana, 'wish')],
+        ['new password', newPasswordMessage('Natal', ana)],
+        ['admin access', adminAccessText({ groupName: 'Natal', code: 'natal', password: 'x', enterUrl: 'https://x' })],
+    ])('%s has no emoji', (_name, text) => {
+        expect(outsideBmp.test(text)).toBe(false);
+    });
+});

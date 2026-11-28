@@ -96,7 +96,8 @@
                                     <app-phone-field
                                         [participant]="row.participant"
                                         [participants]="group().participants"
-                                        (phoneChange)="changePhone(row.participant, $event)" />
+                                        (phoneChange)="changePhone(row.participant, $event)"
+                                        (finished)="editingPhone.set(null)" />
                                     <div class="text-end mt-3">
                                         <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editingPhone.set(null)">
                                             Pronto

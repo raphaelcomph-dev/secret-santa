@@ -12,6 +12,8 @@ export class PhoneField {
     readonly participant = input.required<Participant>();
     readonly participants = input.required<Participant[]>();
     readonly phoneChange = output<string | undefined>();
+    // The person is done with the number: Enter on a valid one, or a phone copied from someone else.
+    readonly finished = output<void>();
 
     protected readonly phone = linkedSignal(() => formatPhone(this.participant().phone ?? ''));
     protected readonly invalid = linkedSignal(() => (this.participant(), false));
@@ -30,14 +32,21 @@ export class PhoneField {
         this.invalid.set(false);
     }
 
-    protected commit(): void {
+    protected commit(): boolean {
         const digits = normalizePhoneInput(this.phone());
         if (digits !== '' && !isValidPhone(digits)) {
             this.invalid.set(true);
-            return;
+            return false;
         }
         if (digits !== (this.participant().phone ?? '')) {
             this.phoneChange.emit(digits || undefined);
+        }
+        return true;
+    }
+
+    protected commitAndFinish(): void {
+        if (this.commit()) {
+            this.finished.emit();
         }
     }
 
@@ -47,6 +56,7 @@ export class PhoneField {
         if (phone) {
             this.phone.set(formatPhone(phone));
             this.phoneChange.emit(phone);
+            this.finished.emit();
         }
     }
 }

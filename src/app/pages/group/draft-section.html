@@ -42,12 +42,10 @@
                         class="participant-meta"
                         [attr.aria-expanded]="expanded() === participant.id"
                         (click)="toggleDetails(participant.id)">
-                        @if (participant.phone) {
+                        @if (whatsAppOf(participants(), participant)) {
                             <i class="bi bi-whatsapp me-1"></i>
-                            {{ formatPhone(participant.phone) }}
-                        } @else {
-                            Sem WhatsApp
                         }
+                        {{ whatsAppLabel()(participant) }}
                         · {{ describeRule(participant.rule, participants()) }}
                         <i
                             class="bi ms-1"
@@ -59,6 +57,7 @@
                             [participant]="participant"
                             [participants]="participants()"
                             (phoneChange)="changePhone(participant, $event)"
+                            (linkChange)="changeLink(participant, $event)"
                             (ruleChange)="changeRule(participant, $event)"
                             (closed)="expanded.set(null)" />
                     }

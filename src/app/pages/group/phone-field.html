@@ -1,39 +1,46 @@
 <div class="row g-3">
     <div class="col-12 col-md-6">
-        <label class="form-label small" [for]="'phone-' + participant().id">
-            WhatsApp
-            <span class="text-secondary fw-normal">(opcional)</span>
-        </label>
-        <input
-            class="form-control"
-            type="tel"
-            inputmode="tel"
-            autocomplete="off"
-            placeholder="(81) 99999-1234"
-            maxlength="15"
-            [id]="'phone-' + participant().id"
-            [class.is-invalid]="invalid()"
-            [value]="phone()"
-            (input)="onInput($any($event.target))"
-            (blur)="commit()"
-            (keydown.enter)="commitAndFinish()" />
-        <div class="invalid-feedback">Informe o número com DDD.</div>
+        @if (linkedTo(); as owner) {
+            <div class="form-label small">WhatsApp</div>
+            <div class="form-control-plaintext py-2">
+                {{ linkedPhone() ?? owner.name + ' ainda não tem número' }}
+            </div>
+        } @else {
+            <label class="form-label small" [for]="'phone-' + participant().id">
+                WhatsApp
+                <span class="text-secondary fw-normal">(opcional)</span>
+            </label>
+            <input
+                class="form-control"
+                type="tel"
+                inputmode="tel"
+                autocomplete="off"
+                placeholder="(81) 99999-1234"
+                maxlength="15"
+                [id]="'phone-' + participant().id"
+                [class.is-invalid]="invalid()"
+                [value]="phone()"
+                (input)="onInput($any($event.target))"
+                (blur)="commit()"
+                (keydown.enter)="commitAndFinish()" />
+            <div class="invalid-feedback">Informe o número com DDD.</div>
+        }
     </div>
-    @if (othersWithPhone().length > 0) {
+    @if (linkable().length > 0) {
         <div class="col-12 col-md-6">
-            <label class="form-label small" [for]="'copy-' + participant().id">Ou o mesmo de</label>
-            <select class="form-select" [id]="'copy-' + participant().id" (change)="copyFrom($any($event.target))">
-                <option value="">Escolha…</option>
-                @for (other of othersWithPhone(); track other.id) {
-                    <option [value]="other.id">{{ other.name }}</option>
+            <label class="form-label small" [for]="'link-' + participant().id">Ou o mesmo WhatsApp de</label>
+            <select class="form-select" [id]="'link-' + participant().id" (change)="onLink($any($event.target))">
+                <option value="" [selected]="!participant().sameWhatsAppAs">Ninguém</option>
+                @for (other of linkable(); track other.id) {
+                    <option [value]="other.id" [selected]="participant().sameWhatsAppAs === other.id">{{ other.name }}</option>
                 }
             </select>
         </div>
     }
     <div class="col-12">
         <div class="form-text mt-0">
-            É para este número que o link vai. Para quem não usa WhatsApp, o de quem vai ajudar (a filha, a mãe da criança). Sem número, na
-            hora de enviar você copia o link ou escolhe o contato.
+            É para este número que o link vai. Quem divide o WhatsApp com outra pessoa (a mãe da criança, a filha que ajuda a avó) recebe os
+            links juntos, mesmo antes de o número ser informado. Sem número, na hora de enviar você copia os links ou escolhe o contato.
         </div>
     </div>
 </div>

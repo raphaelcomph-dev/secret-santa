@@ -1,7 +1,15 @@
 import { afterNextRender, Component, computed, Directive, ElementRef, inject, input, signal } from '@angular/core';
 import { Group, Groups } from '../../data/groups';
 import { analyzeDraw, draw, ParticipantRule } from '../../domain/draw';
-import { describeRule, isNameTaken, Participant, withoutParticipant, withPhone } from '../../domain/participants';
+import {
+    describeRule,
+    isNameTaken,
+    Participant,
+    whatsAppOf,
+    withoutParticipant,
+    withPhone,
+    withSameWhatsAppAs,
+} from '../../domain/participants';
 import { formatPhone } from '../../domain/phone';
 import { randomId } from '../../domain/random-id';
 import { Confirm } from '../../ui/confirm';
@@ -56,7 +64,19 @@ export class DraftSection {
         return (id: string) => names.get(id) ?? '?';
     });
     protected readonly describeRule = describeRule;
-    protected readonly formatPhone = formatPhone;
+    protected readonly whatsAppOf = whatsAppOf;
+    protected readonly whatsAppLabel = computed(() => {
+        const participants = this.participants();
+        const byId = new Map(participants.map((participant) => [participant.id, participant]));
+        return (participant: Participant): string => {
+            const phone = whatsAppOf(participants, participant);
+            const owner = participant.sameWhatsAppAs ? byId.get(participant.sameWhatsAppAs) : undefined;
+            if (owner) {
+                return phone ? `${formatPhone(phone)}, de ${owner.name}` : `WhatsApp de ${owner.name}`;
+            }
+            return phone ? formatPhone(phone) : 'Sem WhatsApp';
+        };
+    });
 
     protected openNewRow(): void {
         this.expanded.set(null);
@@ -113,6 +133,10 @@ export class DraftSection {
 
     protected changePhone(participant: Participant, phone: string | undefined): Promise<void> {
         return this.replace(withPhone(participant, phone));
+    }
+
+    protected changeLink(participant: Participant, ownerId: string | undefined): Promise<void> {
+        return this.replace(withSameWhatsAppAs(participant, ownerId));
     }
 
     protected changeRule(participant: Participant, rule: ParticipantRule): Promise<void> {

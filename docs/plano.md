@@ -9,7 +9,8 @@ Combinado com o Raphael em 27/nov/2026. Web app simples para o amigo secreto de 
   A mesma pessoa pode administrar um grupo e participar de outro.
 - O administrador adiciona os participantes por **nome e telefone**. O telefone é o WhatsApp de quem **recebe** o link:
   para a mãe idosa, o da filha; para a criança, o da mãe. O telefone é **opcional** (27/nov): sem ele, o administrador
-  copia o link ou abre o WhatsApp para escolher o contato.
+  copia o link ou abre o WhatsApp para escolher o contato. Um participante pode **receber no WhatsApp de outro** (28/nov), mesmo sem número de
+  nenhum dos dois: copiar ou enviar leva juntos os links de todos daquele WhatsApp.
 - **Restrições** por participante: "pode tirar todos", "todos, menos…" ou "somente…".
 - **Sorteio** feito pelo administrador. Depois dele, o grupo trava; mudar participantes ou restrições exige refazer o
   sorteio, que gera links novos. O WhatsApp de cada participante continua editável depois do sorteio (27/nov): ele não faz parte

@@ -1,9 +1,9 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
-import { Participant } from '../../domain/participants';
+import { linkableTo, Participant, whatsAppOf } from '../../domain/participants';
 import { formatPhone, isValidPhone, normalizePhoneInput } from '../../domain/phone';
 
-// The WhatsApp that receives one participant's link: typed with a mask or copied from someone else, saved on leaving the
-// field. Used before the draw and after it, since the phone is not part of the result.
+// Where one participant's link goes: an own number, typed with a mask and saved on leaving the field, or the WhatsApp of
+// another participant. Used before the draw and after it, since none of this is part of the result.
 @Component({
     selector: 'app-phone-field',
     templateUrl: './phone-field.html',
@@ -12,17 +12,21 @@ export class PhoneField {
     readonly participant = input.required<Participant>();
     readonly participants = input.required<Participant[]>();
     readonly phoneChange = output<string | undefined>();
-    // The person is done with the number: Enter on a valid one, or a phone copied from someone else.
+    readonly linkChange = output<string | undefined>();
+    // The person is done: Enter on a valid number, or a link to someone else's WhatsApp.
     readonly finished = output<void>();
 
     protected readonly phone = linkedSignal(() => formatPhone(this.participant().phone ?? ''));
     protected readonly invalid = linkedSignal(() => (this.participant(), false));
 
-    protected readonly othersWithPhone = computed(() => {
-        const seen = new Set<string>([this.participant().phone ?? '']);
-        return this.participants().filter(
-            (other) => other.id !== this.participant().id && other.phone && !seen.has(other.phone) && seen.add(other.phone),
-        );
+    protected readonly linkable = computed(() => linkableTo(this.participants(), this.participant()));
+    protected readonly linkedTo = computed(() => {
+        const ownerId = this.participant().sameWhatsAppAs;
+        return this.participants().find((other) => other.id === ownerId) ?? null;
+    });
+    protected readonly linkedPhone = computed(() => {
+        const phone = whatsAppOf(this.participants(), this.participant());
+        return phone ? formatPhone(phone) : null;
     });
 
     protected onInput(input: HTMLInputElement): void {
@@ -50,12 +54,10 @@ export class PhoneField {
         }
     }
 
-    protected copyFrom(select: HTMLSelectElement): void {
-        const phone = this.participants().find((other) => other.id === select.value)?.phone;
-        select.value = '';
-        if (phone) {
-            this.phone.set(formatPhone(phone));
-            this.phoneChange.emit(phone);
+    protected onLink(select: HTMLSelectElement): void {
+        const ownerId = select.value || undefined;
+        this.linkChange.emit(ownerId);
+        if (ownerId) {
             this.finished.emit();
         }
     }

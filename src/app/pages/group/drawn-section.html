@@ -28,9 +28,9 @@
                                         [attr.aria-expanded]="editingPhone() === row.participant.id"
                                         [attr.aria-label]="'Editar o WhatsApp de ' + row.participant.name"
                                         (click)="toggleEditingPhone(row.participant.id)">
-                                        @if (row.participant.phone) {
+                                        @if (row.phone) {
                                             <i class="bi bi-whatsapp me-1"></i>
-                                            {{ formatPhone(row.participant.phone) }}
+                                            {{ formatPhone(row.phone) }}
                                         } @else {
                                             Sem WhatsApp
                                         }
@@ -76,7 +76,7 @@
                                         Copiado
                                     } @else {
                                         <i class="bi bi-copy me-1"></i>
-                                        Copiar link
+                                        {{ row.sharedWith.length > 0 ? 'Copiar links' : 'Copiar link' }}
                                     }
                                 </button>
                                 @if (row.link?.hasPassword) {
@@ -97,6 +97,7 @@
                                         [participant]="row.participant"
                                         [participants]="group().participants"
                                         (phoneChange)="changePhone(row.participant, $event)"
+                                        (linkChange)="changeLink(row.participant, $event)"
                                         (finished)="editingPhone.set(null)" />
                                     <div class="text-end mt-3">
                                         <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editingPhone.set(null)">

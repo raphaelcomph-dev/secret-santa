@@ -1,5 +1,9 @@
 <div class="participant-details">
-    <app-phone-field [participant]="participant()" [participants]="participants()" (phoneChange)="phoneChange.emit($event)" />
+    <app-phone-field
+        [participant]="participant()"
+        [participants]="participants()"
+        (phoneChange)="phoneChange.emit($event)"
+        (linkChange)="linkChange.emit($event)" />
 
     @if (others().length > 0) {
         <div class="form-label small mt-3">Quem pode tirar</div>

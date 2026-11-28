@@ -15,6 +15,7 @@ export class ParticipantDetails {
     readonly participant = input.required<Participant>();
     readonly participants = input.required<Participant[]>();
     readonly phoneChange = output<string | undefined>();
+    readonly linkChange = output<string | undefined>();
     readonly ruleChange = output<ParticipantRule>();
     readonly closed = output<void>();
 

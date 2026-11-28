@@ -17,15 +17,16 @@ const APP_URL = 'http://localhost:4200';
 const PARTICIPANT_PASSWORD = '1234';
 const group = { code: 'natal-exemplo', name: 'Natal Família Exemplo', adminPassword: 'teste123' };
 
-// Vó Lia receives her link on Bia's WhatsApp, Caio (5 years old) on his mother Rebeca's, and Davi has no phone: his
-// link is copied or sent by picking the contact in WhatsApp.
+// Vó Lia receives her link on Bia's WhatsApp and Caio (5 years old) on his mother Rebeca's. Davi has no number yet, and
+// Lucas is linked to him: their links are copied or sent together.
 const participants = [
     { id: 'raphael', name: 'Raphael', phone: '81999990001', rule: { kind: 'all' } },
     { id: 'rebeca', name: 'Rebeca', phone: '81999990002', rule: { kind: 'except', ids: ['raphael'] } },
-    { id: 'vo-lia', name: 'Vó Lia', phone: '81999990004', rule: { kind: 'all' } },
+    { id: 'vo-lia', name: 'Vó Lia', sameWhatsAppAs: 'bia', rule: { kind: 'all' } },
     { id: 'bia', name: 'Bia', phone: '81999990004', rule: { kind: 'all' } },
-    { id: 'caio', name: 'Caio', phone: '81999990002', rule: { kind: 'only', ids: ['vo-lia', 'bia'] } },
+    { id: 'caio', name: 'Caio', sameWhatsAppAs: 'rebeca', rule: { kind: 'only', ids: ['vo-lia', 'bia'] } },
     { id: 'davi', name: 'Davi', rule: { kind: 'all' } },
+    { id: 'lucas', name: 'Lucas', sameWhatsAppAs: 'davi', rule: { kind: 'all' } },
 ].map((participant) => ({ ...participant, wishId: randomId() }));
 
 // Who already opened the link (with PARTICIPANT_PASSWORD) and what they asked for; the others have not opened it yet.

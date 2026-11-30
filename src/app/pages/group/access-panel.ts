@@ -1,5 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { adminAccessText, whatsAppShareUrl } from '../../domain/messages';
+import { adminAccessText, whatsAppUrl } from '../../domain/messages';
 
 @Component({
     selector: 'app-access-panel',
@@ -20,7 +20,7 @@ export class AccessPanel {
             enterUrl: `${location.origin}/entrar?codigo=${this.code()}`,
         }),
     );
-    protected readonly whatsAppUrl = computed(() => whatsAppShareUrl(this.text()));
+    protected readonly whatsAppUrl = computed(() => whatsAppUrl(this.text()));
 
     protected download(): void {
         const url = URL.createObjectURL(new Blob([this.text() + '\n'], { type: 'text/plain;charset=utf-8' }));

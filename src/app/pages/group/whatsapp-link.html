@@ -1,0 +1,13 @@
+@if (linkable().length > 0) {
+    <label class="form-label small" [for]="'link-' + participant().id">Mesmo WhatsApp de</label>
+    <select class="form-select" [id]="'link-' + participant().id" (change)="onChange($any($event.target))">
+        <option value="" [selected]="!participant().sameWhatsAppAs">Ninguém: recebe numa mensagem só dele</option>
+        @for (other of linkable(); track other.id) {
+            <option [value]="other.id" [selected]="participant().sameWhatsAppAs === other.id">{{ other.name }}</option>
+        }
+    </select>
+    <div class="form-text">
+        Para quem divide o WhatsApp com outra pessoa (a criança com a mãe, a avó com a filha que ajuda): os links vão juntos, numa mensagem
+        só.
+    </div>
+}

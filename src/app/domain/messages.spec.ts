@@ -1,16 +1,11 @@
-import { adminAccessText, invitationMessage, newPasswordMessage, reminderMessage, whatsAppShareUrl, whatsAppUrl } from './messages';
+import { adminAccessText, invitationMessage, newPasswordMessage, reminderMessage, whatsAppUrl } from './messages';
 
 const ana = { name: 'Ana', url: 'https://x.web.app/amigo/t-ana' };
 const vo = { name: 'Vó Lia', url: 'https://x.web.app/amigo/t-vo' };
 
 describe('whatsAppUrl', () => {
-    it('sends to the number with country code and encodes the text', () => {
-        expect(whatsAppUrl('81999991234', 'Oi & tchau')).toBe('https://wa.me/5581999991234?text=Oi%20%26%20tchau');
-    });
-
-    it('lets WhatsApp ask for the chat when there is no number', () => {
-        expect(whatsAppShareUrl('Oi')).toBe('https://wa.me/?text=Oi');
-        expect(whatsAppUrl(undefined, 'Oi')).toBe('https://wa.me/?text=Oi');
+    it('lets WhatsApp ask for the chat and encodes the text', () => {
+        expect(whatsAppUrl('Oi & tchau')).toBe('https://wa.me/?text=Oi%20%26%20tchau');
     });
 });
 
@@ -20,7 +15,7 @@ describe('invitationMessage', () => {
         expect(text).toContain('Link de *Ana*:\nhttps://x.web.app/amigo/t-ana');
     });
 
-    it('lists every link of a shared phone, each with its name', () => {
+    it('lists every link of a shared WhatsApp, each with its name', () => {
         const text = invitationMessage('Natal', [vo, ana]);
         expect(text).toContain('*Vó Lia*:\nhttps://x.web.app/amigo/t-vo');
         expect(text).toContain('*Ana*:\nhttps://x.web.app/amigo/t-ana');

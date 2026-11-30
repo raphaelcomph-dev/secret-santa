@@ -24,21 +24,18 @@
                                     <div class="fw-semibold">{{ row.participant.name }}</div>
                                     <button
                                         type="button"
-                                        class="phone-edit-button"
-                                        [attr.aria-expanded]="editingPhone() === row.participant.id"
-                                        [attr.aria-label]="'Editar o WhatsApp de ' + row.participant.name"
-                                        (click)="toggleEditingPhone(row.participant.id)">
-                                        @if (row.phone) {
+                                        class="link-edit-button"
+                                        [attr.aria-expanded]="editingLink() === row.participant.id"
+                                        [attr.aria-label]="'Mudar com quem ' + row.participant.name + ' divide o WhatsApp'"
+                                        (click)="toggleEditingLink(row.participant.id)">
+                                        @if (row.sharedWith.length > 0) {
                                             <i class="bi bi-whatsapp me-1"></i>
-                                            {{ formatPhone(row.phone) }}
+                                            Mesmo WhatsApp de {{ row.sharedWith.join(', ') }}
                                         } @else {
-                                            Sem WhatsApp
+                                            Recebe numa mensagem só dele
                                         }
                                         <i class="bi bi-pencil ms-1"></i>
                                     </button>
-                                    @if (row.sharedWith.length > 0) {
-                                        <div class="small text-secondary">Mesmo WhatsApp de {{ row.sharedWith.join(', ') }}</div>
-                                    }
                                 </div>
                                 <div class="row-status">
                                     <span class="chip" [class.chip-done]="row.link?.hasPassword">
@@ -91,16 +88,14 @@
                                 }
                             </div>
 
-                            @if (editingPhone() === row.participant.id) {
+                            @if (editingLink() === row.participant.id) {
                                 <div class="participant-details">
-                                    <app-phone-field
+                                    <app-whatsapp-link
                                         [participant]="row.participant"
                                         [participants]="group().participants"
-                                        (phoneChange)="changePhone(row.participant, $event)"
-                                        (linkChange)="changeLink(row.participant, $event)"
-                                        (finished)="editingPhone.set(null)" />
+                                        (linkChange)="changeLink(row.participant, $event); editingLink.set(null)" />
                                     <div class="text-end mt-3">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editingPhone.set(null)">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editingLink.set(null)">
                                             Pronto
                                         </button>
                                     </div>

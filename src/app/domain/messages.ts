@@ -1,17 +1,12 @@
-import { whatsAppNumber } from './phone';
-
 export interface LinkForMessage {
     name: string;
     url: string;
 }
 
-// Without a number, WhatsApp asks whom to send it to.
-export function whatsAppUrl(phone: string | null | undefined, text: string): string {
-    return `https://wa.me/${phone ? whatsAppNumber(phone) : ''}?text=${encodeURIComponent(text)}`;
-}
-
-export function whatsAppShareUrl(text: string): string {
-    return whatsAppUrl(null, text);
+// Without a number in the address, WhatsApp asks whom to send it to: the admin picks the contact there, which is quicker
+// than looking up and typing everyone's number in the app.
+export function whatsAppUrl(text: string): string {
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 // No emoji in these texts: opened through wa.me, WhatsApp showed the gift emoji as "�", so the messages stay plain text.

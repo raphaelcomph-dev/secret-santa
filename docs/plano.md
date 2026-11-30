@@ -7,16 +7,16 @@ Combinado com o Raphael em 27/nov/2026. Web app simples para o amigo secreto de 
 - **Qualquer pessoa pode ser administrador.** Cria um grupo com nome, código e senha. O código é sugerido a partir do nome
   (`Natal Família Soares` → `natal-familia-soares`) e pode ser editado. Para voltar ao grupo, entra com código e senha.
   A mesma pessoa pode administrar um grupo e participar de outro.
-- O administrador adiciona os participantes por **nome e telefone**. O telefone é o WhatsApp de quem **recebe** o link:
-  para a mãe idosa, o da filha; para a criança, o da mãe. O telefone é **opcional** (27/nov): sem ele, o administrador
-  copia o link ou abre o WhatsApp para escolher o contato. Um participante pode **receber no WhatsApp de outro** (28/nov), mesmo sem número de
-  nenhum dos dois: copiar ou enviar leva juntos os links de todos daquele WhatsApp.
+- O administrador adiciona os participantes **pelo nome**. Não há campo de telefone (30/nov): o "Enviar" abre o
+  WhatsApp para escolher o contato, e procurar e digitar o número de cada um era burocracia que o Raphael não usou em
+  dois grupos reais. Um participante pode receber no **mesmo WhatsApp de outro** (a criança no da mãe, a avó no da
+  filha): copiar ou enviar leva juntos, numa mensagem só, os links de todos daquele WhatsApp.
 - **Restrições** por participante: "pode tirar todos", "todos, menos…" ou "somente…".
 - **Sorteio** feito pelo administrador. Depois dele, o grupo trava; mudar participantes ou restrições exige refazer o
-  sorteio, que gera links novos. O WhatsApp de cada participante continua editável depois do sorteio (27/nov): ele não faz parte
-  do resultado, só diz para onde vão as mensagens.
+  sorteio, que gera links novos. Com quem cada um divide o WhatsApp continua editável depois do sorteio: não faz
+  parte do resultado, só diz quais links vão juntos.
 - Cada participante recebe um **link único** pelo WhatsApp, enviado pelo administrador. O envio junta numa mensagem
-  todos os links do mesmo telefone.
+  todos os links do mesmo WhatsApp.
 - No primeiro acesso, o participante **cria uma senha** e vê quem tirou. Na mesma tela, informa **o que quer ganhar** e
   vê o que o amigo dele quer ganhar.
 - O aparelho lembra os links desbloqueados: ao voltar, não pede a senha. Em outro aparelho, pede. Um aparelho pode

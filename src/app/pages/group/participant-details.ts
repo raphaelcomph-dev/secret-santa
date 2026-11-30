@@ -1,20 +1,19 @@
 import { Component, computed, input, output } from '@angular/core';
 import { ParticipantRule } from '../../domain/draw';
 import { Participant } from '../../domain/participants';
-import { PhoneField } from './phone-field';
+import { WhatsAppLink } from './whatsapp-link';
 
 type RuleKind = ParticipantRule['kind'];
 
-// The WhatsApp and the restriction of one participant, opened under their row. Every change is saved right away.
+// Whose WhatsApp and the restriction of one participant, opened under their row. Every change is saved right away.
 @Component({
     selector: 'app-participant-details',
-    imports: [PhoneField],
+    imports: [WhatsAppLink],
     templateUrl: './participant-details.html',
 })
 export class ParticipantDetails {
     readonly participant = input.required<Participant>();
     readonly participants = input.required<Participant[]>();
-    readonly phoneChange = output<string | undefined>();
     readonly linkChange = output<string | undefined>();
     readonly ruleChange = output<ParticipantRule>();
     readonly closed = output<void>();

@@ -42,11 +42,11 @@
                         class="participant-meta"
                         [attr.aria-expanded]="expanded() === participant.id"
                         (click)="toggleDetails(participant.id)">
-                        @if (whatsAppOf(participants(), participant)) {
+                        @if (sharedNames()(participant); as shared) {
                             <i class="bi bi-whatsapp me-1"></i>
+                            Mesmo WhatsApp de {{ shared }} ·
                         }
-                        {{ whatsAppLabel()(participant) }}
-                        · {{ describeRule(participant.rule, participants()) }}
+                        {{ describeRule(participant.rule, participants()) }}
                         <i
                             class="bi ms-1"
                             [class.bi-chevron-down]="expanded() !== participant.id"
@@ -56,7 +56,6 @@
                         <app-participant-details
                             [participant]="participant"
                             [participants]="participants()"
-                            (phoneChange)="changePhone(participant, $event)"
                             (linkChange)="changeLink(participant, $event)"
                             (ruleChange)="changeRule(participant, $event)"
                             (closed)="expanded.set(null)" />

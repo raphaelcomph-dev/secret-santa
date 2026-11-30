@@ -2,11 +2,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Group, Groups, LinkState, participantLinkUrl } from '../../data/groups';
 import { invitationMessage, newPasswordMessage, reminderMessage, whatsAppUrl } from '../../domain/messages';
-import { Participant, sameWhatsApp, whatsAppOf, withPhone, withSameWhatsAppAs } from '../../domain/participants';
-import { formatPhone } from '../../domain/phone';
+import { Participant, sameWhatsApp, withSameWhatsAppAs } from '../../domain/participants';
 import { Confirm } from '../../ui/confirm';
 import { copyText } from './copy-text';
-import { PhoneField } from './phone-field';
+import { WhatsAppLink } from './whatsapp-link';
 
 interface Row {
     participant: Participant;
@@ -14,8 +13,6 @@ interface Row {
     url: string;
     link: LinkState | undefined;
     hasWish: boolean;
-    // The WhatsApp the link goes to: own number or the one of whoever they are linked to.
-    phone: string | undefined;
     // Others who receive their link on the same WhatsApp: sending or copying carries all their links together.
     sharedWith: string[];
     inviteUrl: string;
@@ -26,7 +23,7 @@ interface Row {
 
 @Component({
     selector: 'app-drawn-section',
-    imports: [NgTemplateOutlet, PhoneField],
+    imports: [NgTemplateOutlet, WhatsAppLink],
     templateUrl: './drawn-section.html',
 })
 export class DrawnSection {
@@ -40,11 +37,10 @@ export class DrawnSection {
 
     protected readonly busy = signal(false);
     protected readonly error = signal<string | null>(null);
-    protected readonly formatPhone = formatPhone;
     // Participant whose password was just cleared, to offer telling them on WhatsApp.
     protected readonly passwordCleared = signal<string | null>(null);
-    // Participant whose WhatsApp is open for editing; the draw does not depend on it, so it can change any time.
-    protected readonly editingPhone = signal<string | null>(null);
+    // Participant whose shared WhatsApp is being changed; the draw does not depend on it, so it can change any time.
+    protected readonly editingLink = signal<string | null>(null);
     protected readonly copied = signal<string | null>(null);
 
     protected readonly rows = computed<Row[]>(() => {
@@ -54,7 +50,6 @@ export class DrawnSection {
             const token = group.links[participant.id];
             const link = this.links()?.get(token);
             const hasWish = this.wishes()?.get(participant.wishId) ?? false;
-            const phone = whatsAppOf(group.participants, participant);
             const together = sameWhatsApp(group.participants, participant);
             const own = { name: participant.name, url: urlOf(participant) };
             const invitation = invitationMessage(
@@ -67,16 +62,15 @@ export class DrawnSection {
                 url: own.url,
                 link,
                 hasWish,
-                phone,
                 sharedWith: together.filter((other) => other.id !== participant.id).map((other) => other.name),
-                inviteUrl: whatsAppUrl(phone, invitation),
+                inviteUrl: whatsAppUrl(invitation),
                 // Alone, the link is enough; together, the message says which link is whose.
                 copyText: together.length === 1 ? own.url : invitation,
                 reminderUrl: !link?.hasPassword
-                    ? whatsAppUrl(phone, reminderMessage(group.name, own, 'open'))
+                    ? whatsAppUrl(reminderMessage(group.name, own, 'open'))
                     : hasWish
                       ? null
-                      : whatsAppUrl(phone, reminderMessage(group.name, own, 'wish')),
+                      : whatsAppUrl(reminderMessage(group.name, own, 'wish')),
             };
         });
     });
@@ -92,15 +86,11 @@ export class DrawnSection {
     }
 
     protected newPasswordUrl(row: Row): string {
-        return whatsAppUrl(row.phone, newPasswordMessage(this.group().name, { name: row.participant.name, url: row.url }));
+        return whatsAppUrl(newPasswordMessage(this.group().name, { name: row.participant.name, url: row.url }));
     }
 
-    protected toggleEditingPhone(id: string): void {
-        this.editingPhone.update((current) => (current === id ? null : id));
-    }
-
-    protected changePhone(participant: Participant, phone: string | undefined): Promise<void> {
-        return this.replaceParticipant(withPhone(participant, phone));
+    protected toggleEditingLink(id: string): void {
+        this.editingLink.update((current) => (current === id ? null : id));
     }
 
     protected changeLink(participant: Participant, ownerId: string | undefined): Promise<void> {

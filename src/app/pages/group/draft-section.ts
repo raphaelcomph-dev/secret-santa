@@ -1,16 +1,7 @@
 import { afterNextRender, Component, computed, Directive, ElementRef, inject, input, signal } from '@angular/core';
 import { Group, Groups } from '../../data/groups';
 import { analyzeDraw, draw, ParticipantRule } from '../../domain/draw';
-import {
-    describeRule,
-    isNameTaken,
-    Participant,
-    whatsAppOf,
-    withoutParticipant,
-    withPhone,
-    withSameWhatsAppAs,
-} from '../../domain/participants';
-import { formatPhone } from '../../domain/phone';
+import { describeRule, isNameTaken, Participant, sameWhatsApp, withoutParticipant, withSameWhatsAppAs } from '../../domain/participants';
 import { randomId } from '../../domain/random-id';
 import { Confirm } from '../../ui/confirm';
 import { ParticipantDetails } from './participant-details';
@@ -64,18 +55,14 @@ export class DraftSection {
         return (id: string) => names.get(id) ?? '?';
     });
     protected readonly describeRule = describeRule;
-    protected readonly whatsAppOf = whatsAppOf;
-    protected readonly whatsAppLabel = computed(() => {
+    // Names of the others on the same WhatsApp, shown from either side of the link.
+    protected readonly sharedNames = computed(() => {
         const participants = this.participants();
-        const byId = new Map(participants.map((participant) => [participant.id, participant]));
-        return (participant: Participant): string => {
-            const phone = whatsAppOf(participants, participant);
-            const owner = participant.sameWhatsAppAs ? byId.get(participant.sameWhatsAppAs) : undefined;
-            if (owner) {
-                return phone ? `${formatPhone(phone)}, de ${owner.name}` : `WhatsApp de ${owner.name}`;
-            }
-            return phone ? formatPhone(phone) : 'Sem WhatsApp';
-        };
+        return (participant: Participant): string =>
+            sameWhatsApp(participants, participant)
+                .filter((other) => other.id !== participant.id)
+                .map((other) => other.name)
+                .join(', ');
     });
 
     protected openNewRow(): void {
@@ -129,10 +116,6 @@ export class DraftSection {
         }
         this.setNameError(participant.id, null);
         await this.update(participant.id, { name });
-    }
-
-    protected changePhone(participant: Participant, phone: string | undefined): Promise<void> {
-        return this.replace(withPhone(participant, phone));
     }
 
     protected changeLink(participant: Participant, ownerId: string | undefined): Promise<void> {
